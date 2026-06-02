@@ -1,0 +1,148 @@
+suite: asset-api-demo
+cases:
+  - caseId: API-CUSTODY-WITHDRAW-PREPARE-001
+    title: 托管提币预冻结接口用例示例
+    type: api
+    operation: asset.transfer.prepareCustodyTransfer
+    priority: P0
+    caseNature: success
+    entryClass: TransferClient
+    entryMethod: prepareCustodyTransfer
+    primaryOperation: asset.transfer.prepareCustodyTransfer
+    coveredOperations:
+      - asset.transfer.prepareCustodyTransfer
+    tags:
+      - demo
+      - api
+      - custody
+      - withdrawal
+    prepare:
+      actions:
+        - action: fixture.variables
+          saveAs: fixture
+          args:
+            support:
+              ecosystemId: 1012122
+              chainId: 8718876696466427000
+              coinId: 8718876762568658000
+              nativeCoinId: 8716594150605722000
+              tokenContract: '0xebeebd3b6600a5282ccb3b734669e4fac1ae3155'
+              coinIds:
+                - 8716594150605722000
+                - 8718876762568658000
+        - action: asset.seed.supportMetadataFixture
+          saveAs: metadata
+          args:
+            ecosystemId: '${fixture.support.ecosystemId}'
+            chainId: '${fixture.support.chainId}'
+            coinIds: '${fixture.support.coinIds}'
+        - action: fixture.stubResponse
+          args:
+            client: hsmClient
+            method: batchDeriveAddress
+            sequence:
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_withdraw_temp}'
+                      publicKey: pub_temp_002
+                      keyPath: m/44'/60'/0'/0/0
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_withdraw_hot}'
+                      publicKey: pub_hot_002
+                      keyPath: m/44'/60'/0'/0/1
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_withdraw_cold}'
+                      publicKey: pub_cold_002
+                      keyPath: m/44'/60'/0'/0/2
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_withdraw_source_temp}'
+                      publicKey: pub_wallet_source_temp_002
+                      keyPath: m/44'/60'/0'/0/3
+        - action: asset.seed.coldHotWalletFixture
+          saveAs: coldhot
+          args:
+            requestPrefix: api_withdraw_coldhot
+            ecosystemId: '${fixture.support.ecosystemId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+        - action: asset.seed.custodyWalletFixture
+          saveAs: sourceWallet
+          args:
+            requestPrefix: api_withdraw_source
+            coldhotWalletId: '${coldhot.coldhotWalletId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+            ledgerBalance: 150
+            walletName: api_withdraw_source_wallet
+        - action: fixture.stubResponse
+          args:
+            client: hsmClient
+            method: batchDeriveAddress
+            sequence:
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_withdraw_wallet_temp}'
+                      publicKey: pub_wallet_withdraw_temp_002
+                      keyPath: m/44'/60'/0'/0/4
+        - action: asset.seed.custodyPayoutAddressFundsFixture
+          saveAs: payoutFunds
+          args:
+            coldhotWalletId: '${coldhot.coldhotWalletId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+            nativeCoinId: '${fixture.support.nativeCoinId}'
+            tokenContract: '${fixture.support.tokenContract}'
+            assetBalance: 150
+            nativeBalance: 5
+        - action: fixture.stubResponse
+          args:
+            client: hsmClient
+            method: signTransaction
+            response:
+              code: '0'
+              status: '0'
+              result:
+                signedTx: 0xmodule_test_signed_payload_002
+    request:
+      dtoType: CustodyTransferPrepareDTO
+      body:
+        requestId: '${random.requestId:api_withdraw_prepare_demo}'
+        from:
+          walletType: CUSTODY
+          walletId: '${sourceWallet.custodyWalletId}'
+          chainId: '${fixture.support.chainId}'
+          coinId: '${fixture.support.coinId}'
+          tokenContract: '${fixture.support.tokenContract}'
+        to:
+          walletType: EXTERNAL
+          address: '0x00000000000000000000000000000000000000aa'
+          chainId: '${fixture.support.chainId}'
+          coinId: '${fixture.support.coinId}'
+          tokenContract: '${fixture.support.tokenContract}'
+        amount: 10
+        transferType: WITHDRAWAL
+        metadata:
+          source: moduletest
+          caseId: '${caseId}'
+    capture:
+      - from: result.flowId
+        as: flowId
+      - from: result.fromAddress
+        as: fromAddress
+    assertions:
+      response:
+        - path: code
+          equals: '0'

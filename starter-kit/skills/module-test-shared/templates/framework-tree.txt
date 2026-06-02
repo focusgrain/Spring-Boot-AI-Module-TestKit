@@ -1,0 +1,81 @@
+src/test/java/.../moduletest/
+├─ engine/
+│  ├─ ModuleTestCaseFile.java
+│  ├─ ModuleTestCaseLoader.java
+│  ├─ ModuleTestRuntime.java
+│  ├─ ModuleTestTemplateResolver.java
+│  ├─ ModuleTestPathSupport.java
+│  ├─ ModuleTestCaseRunner.java
+│  ├─ ModuleTestOperation.java
+│  ├─ ModuleTestFixtureAction.java
+│  └─ ModuleTestExecutionContextHolder.java
+├─ boot/
+│  ├─ BaseModuleCaseTest.java
+│  ├─ ModuleTestBaselineInitializer.java
+│  ├─ ModuleTestLocalServerSupport.java
+│  ├─ ModuleTestStubRegistry.java
+│  └─ ProjectModuleTestConfiguration.java
+├─ report/
+│  ├─ ModuleTestAssertionReport.java
+│  ├─ ModuleTestCaseReport.java
+│  ├─ ModuleTestCaseSummary.java
+│  ├─ ModuleTestFailureReport.java
+│  ├─ ModuleTestPrepareActionReport.java
+│  ├─ ModuleTestReportContributor.java
+│  ├─ ModuleTestReportWriter.java
+│  ├─ ModuleTestRunReport.java
+│  ├─ ModuleTestRunReportManager.java
+│  └─ ModuleTestStepReport.java
+├─ project/
+│  ├─ registry/
+│  │  └─ ProjectModuleCaseRegistry.java
+│  ├─ baseline/
+│  ├─ fixture/
+│  ├─ stub/
+│  └─ driver/
+└─ suite/
+   ├─ ${apiSmokeSuiteClass}.java
+   └─ ${scenarioSuiteClass}.java
+
+src/test/resources/moduletest/
+├─ baseline/
+├─ metadata/
+│  ├─ project-manifest.json
+│  ├─ operation-catalog.json
+│  ├─ fixture-action-catalog.json
+│  ├─ assertion-catalog.json
+│  ├─ enum-catalog.json
+│  ├─ case-catalog.json
+│  └─ dto-schema/
+└─ cases/
+   ├─ api/
+   │  └─ <EntryClass>/
+   │     └─ <entryMethod>/
+   │        ├─ success/
+   │        ├─ failure/
+   │        └─ edge/
+   └─ scenario/
+      └─ <businessDomain>/
+         └─ <businessFlow>/
+            ├─ success/
+            ├─ failure/
+            └─ edge/
+
+src/test/resources/case-workbench/
+├─ index.html
+├─ app.js
+├─ app.css
+├─ workbench-manifest.json
+├─ workbench-data.js
+└─ vendor/
+
+doc/temp/test-reports/
+├─ workbench-index.js
+└─ runs/
+   └─ <runId>/
+      ├─ run-summary.js
+      ├─ environment.js
+      └─ cases/
+         └─ <suite>/
+            └─ <caseType>/
+               └─ <caseId>.js

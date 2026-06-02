@@ -1,0 +1,24 @@
+suite: "${apiSuiteName}"
+cases:
+  - caseId: "${apiCaseId}"
+    title: "${apiCaseTitle}"
+    type: api
+    operation: "${operationId}"
+    priority: P0
+    caseNature: success
+    entryClass: "${entryClass}"
+    entryMethod: "${entryMethod}"
+    tags:
+      - api
+      - smoke
+    prepare:
+      actions: []
+    request:
+      dtoType: "${requestDtoType}"
+      body: {}
+    capture: []
+    assertions:
+      response:
+        - path: code
+          equals: "0"
+      db: []

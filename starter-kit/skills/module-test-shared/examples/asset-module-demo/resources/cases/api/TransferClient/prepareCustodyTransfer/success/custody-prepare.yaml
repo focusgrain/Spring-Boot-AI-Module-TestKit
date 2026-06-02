@@ -1,0 +1,139 @@
+suite: asset-api-demo
+cases:
+  - caseId: API-CUSTODY-PREPARE-001
+    title: 托管转账预冻结接口用例示例
+    type: api
+    operation: asset.transfer.prepareCustodyTransfer
+    priority: P0
+    caseNature: success
+    entryClass: TransferClient
+    entryMethod: prepareCustodyTransfer
+    primaryOperation: asset.transfer.prepareCustodyTransfer
+    coveredOperations:
+      - asset.transfer.prepareCustodyTransfer
+    tags:
+      - demo
+      - api
+      - custody
+    prepare:
+      actions:
+        - action: fixture.variables
+          saveAs: fixture
+          args:
+            support:
+              ecosystemId: 1012122
+              chainId: 8718876696466427000
+              coinId: 8718876762568658000
+              nativeCoinId: 8716594150605722000
+              tokenContract: '0xebeebd3b6600a5282ccb3b734669e4fac1ae3155'
+              coinIds:
+                - 8716594150605722000
+                - 8718876762568658000
+        - action: asset.seed.supportMetadataFixture
+          saveAs: metadata
+          args:
+            ecosystemId: '${fixture.support.ecosystemId}'
+            chainId: '${fixture.support.chainId}'
+            coinIds: '${fixture.support.coinIds}'
+        - action: fixture.stubResponse
+          args:
+            client: hsmClient
+            method: batchDeriveAddress
+            sequence:
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_prepare_temp}'
+                      publicKey: pub_temp_001
+                      keyPath: m/44'/60'/0'/0/0
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_prepare_hot}'
+                      publicKey: pub_hot_001
+                      keyPath: m/44'/60'/0'/0/1
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_prepare_cold}'
+                      publicKey: pub_cold_001
+                      keyPath: m/44'/60'/0'/0/2
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_prepare_source_temp}'
+                      publicKey: pub_wallet_source_temp_001
+                      keyPath: m/44'/60'/0'/0/3
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - address: '${random.address:api_prepare_target_temp}'
+                      publicKey: pub_wallet_target_temp_001
+                      keyPath: m/44'/60'/0'/0/4
+        - action: asset.seed.coldHotWalletFixture
+          saveAs: coldhot
+          args:
+            requestPrefix: api_prepare_coldhot
+            ecosystemId: '${fixture.support.ecosystemId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+        - action: asset.seed.custodyWalletFixture
+          saveAs: sourceWallet
+          args:
+            requestPrefix: api_prepare_source
+            coldhotWalletId: '${coldhot.coldhotWalletId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+            ledgerBalance: 100
+            walletName: api_prepare_source_wallet
+        - action: asset.seed.custodyWalletFixture
+          saveAs: targetWallet
+          args:
+            requestPrefix: api_prepare_target
+            coldhotWalletId: '${coldhot.coldhotWalletId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+            ledgerBalance: 0
+            walletName: api_prepare_target_wallet
+        - action: fixture.stubResponse
+          args:
+            client: chainClient
+            method: broadcastRawTransaction
+            response:
+              code: '0'
+              status: '0'
+              result:
+                txHash: 0xmodule_test_tx_hash_001
+    request:
+      dtoType: CustodyTransferPrepareDTO
+      body:
+        requestId: '${random.requestId:api_prepare_demo}'
+        from:
+          walletType: CUSTODY
+          walletId: '${sourceWallet.custodyWalletId}'
+          chainId: '${fixture.support.chainId}'
+          coinId: '${fixture.support.coinId}'
+          tokenContract: '${fixture.support.tokenContract}'
+        to:
+          walletType: CUSTODY
+          walletId: '${targetWallet.custodyWalletId}'
+          chainId: '${fixture.support.chainId}'
+          coinId: '${fixture.support.coinId}'
+          tokenContract: '${fixture.support.tokenContract}'
+        amount: 12.5
+        transferType: INTERNAL_TRANSFER
+        metadata:
+          source: moduletest
+          caseId: '${caseId}'
+    capture:
+      - from: result.flowId
+        as: flowId
+    assertions:
+      response:
+        - path: code
+          equals: '0'

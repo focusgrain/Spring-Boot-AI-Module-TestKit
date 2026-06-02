@@ -1,0 +1,65 @@
+[
+  {
+    "id": "asset.transfer.prepareCustodyTransfer",
+    "displayName": "托管转账预冻结",
+    "entryType": "feign",
+    "dtoType": "CustodyTransferPrepareDTO",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "request.body",
+      "assertions"
+    ]
+  },
+  {
+    "id": "asset.transfer.createCustodyTransfer",
+    "displayName": "托管转账创建",
+    "entryType": "feign",
+    "dtoType": "CustodyTransferCreateDTO",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "request.body",
+      "assertions"
+    ]
+  },
+  {
+    "id": "asset.transfer.cancelCustodyTransfer",
+    "displayName": "托管转账取消",
+    "entryType": "feign",
+    "dtoType": "CustodyTransferCancelDTO",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "request.body",
+      "assertions"
+    ]
+  },
+  {
+    "id": "asset.event.transferTaskExecution.consume",
+    "displayName": "转账任务执行事件消费",
+    "entryType": "event",
+    "dtoType": "TransferTaskExecutionEvent",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "args"
+    ]
+  },
+  {
+    "id": "asset.event.chainTxObserved.consumeSuccess",
+    "displayName": "链上交易观察成功事件消费",
+    "entryType": "event",
+    "dtoType": "ChainTxObservedEvent",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "args"
+    ]
+  }
+]

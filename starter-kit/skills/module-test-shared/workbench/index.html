@@ -1,0 +1,168 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>静态 HTML 用例工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./app.css">
+  <script charset="UTF-8" src="./vendor/js-yaml.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="toolbar-group">
+        <div class="brand">
+          <div class="brand-title">用例工作台</div>
+          <div class="brand-subtitle">YAML / JSON 测试资产</div>
+        </div>
+        <button id="open-folder-btn" class="primary">打开目录</button>
+        <button id="rescan-btn" disabled>重新扫描</button>
+        <label class="button-like" for="fallback-input">导入目录</label>
+        <input id="fallback-input" type="file" webkitdirectory multiple hidden>
+        <label class="button-like" for="report-input">追加报告</label>
+        <input id="report-input" type="file" webkitdirectory multiple hidden>
+      </div>
+      <div class="toolbar-group">
+        <span id="mode-badge" class="badge basic">基础模式</span>
+        <span id="project-badge" class="badge">未打开项目</span>
+        <div class="segmented">
+          <button id="view-cases-btn" class="segment active">用例</button>
+          <button id="view-reports-btn" class="segment">报告</button>
+        </div>
+      </div>
+      <div class="toolbar-group filter-group">
+        <input id="search-input" type="search" placeholder="搜索 caseId / 标题 / operation">
+        <select id="type-filter">
+          <option value="">全部类型</option>
+          <option value="api">api</option>
+          <option value="scenario">scenario</option>
+        </select>
+        <select id="priority-filter">
+          <option value="">全部优先级</option>
+          <option value="P0">P0</option>
+          <option value="P1">P1</option>
+          <option value="P2">P2</option>
+        </select>
+        <input id="tag-filter" type="search" placeholder="tag 过滤">
+        <button id="validate-current-btn" disabled>校验当前</button>
+        <button id="validate-all-btn" disabled>校验全部</button>
+        <button id="save-current-btn" disabled>保存当前</button>
+        <button id="save-all-btn" disabled>保存全部</button>
+      </div>
+    </header>
+
+    <main id="list-page" class="list-page">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="toolbar-group">
+            <div class="panel-title">用例浏览</div>
+            <div class="segmented compact case-view-tabs">
+              <button id="case-view-directory-btn" class="segment active">目录</button>
+              <button id="case-view-api-btn" class="segment">接口</button>
+              <button id="case-view-scenario-btn" class="segment">场景</button>
+            </div>
+          </div>
+          <span id="list-count-badge" class="badge">0 个 case</span>
+        </div>
+        <div class="panel-body">
+          <div id="runtime-summary"></div>
+          <section class="case-browser-layout">
+            <aside class="case-nav-panel">
+              <div class="case-nav-header">
+                <div class="panel-title">分类导航</div>
+                <span id="tree-count-badge" class="badge">0 个节点</span>
+              </div>
+              <div id="case-tree" class="case-tree"></div>
+            </aside>
+            <section class="case-list-panel">
+              <div class="case-list-header">
+                <div>
+                  <div id="case-list-title" class="panel-title">当前分类</div>
+                  <div id="case-list-subtitle" class="meta-line">请选择左侧节点查看用例清单</div>
+                </div>
+                <span id="case-list-count-badge" class="badge">0 个 case</span>
+              </div>
+              <div id="case-table" class="case-table"></div>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <main id="report-layout" class="report-page" hidden>
+      <section class="panel report-list-panel">
+        <div class="panel-header">
+          <div class="toolbar-group">
+            <button id="report-back-btn" class="mini-btn" hidden>返回</button>
+            <div id="report-page-title" class="panel-title">测试报告</div>
+          </div>
+          <span id="report-count-badge" class="badge">0 条记录</span>
+        </div>
+        <div id="report-panel" class="panel-body"></div>
+      </section>
+    </main>
+
+    <main id="detail-layout" class="detail-page" hidden>
+      <div class="detail-header-bar">
+        <div class="toolbar-group">
+          <button id="back-list-btn" class="mini-btn">返回列表</button>
+          <span id="detail-header-dot" class="status-dot"></span>
+          <div class="detail-header-info">
+            <span id="detail-header-title" class="detail-header-title"></span>
+            <span id="detail-header-scope" class="detail-header-scope"></span>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <div class="segmented compact">
+            <button id="detail-visual-btn" class="segment active">可视化</button>
+            <button id="detail-structured-btn" class="segment">结构化</button>
+            <button id="detail-raw-btn" class="segment">原文</button>
+          </div>
+          <span id="current-file-badge" class="badge">未选中 case</span>
+        </div>
+      </div>
+
+      <section id="detail-content-grid" class="detail-content-grid">
+        <section class="panel">
+          <div class="panel-header">
+            <div id="editor-panel-title" class="panel-title">流程可视化</div>
+            <div id="editor-validation-badge"></div>
+          </div>
+          <div id="editor-panel" class="panel-body"></div>
+        </section>
+
+        <aside class="panel">
+          <div class="panel-header">
+            <div class="panel-title">说明与元数据</div>
+            <span id="metadata-count" class="badge">metadata 0</span>
+          </div>
+          <div id="metadata-panel" class="panel-body"></div>
+        </aside>
+      </section>
+
+      <section id="raw-area" class="raw-area">
+        <div class="panel raw-panel">
+          <div class="panel-header">
+            <div class="panel-title">原始视图</div>
+            <div class="toolbar-group">
+              <span id="raw-hint" class="badge">显示当前 case 所在文件的完整原文</span>
+              <button id="apply-raw-btn" disabled>应用原文修改</button>
+            </div>
+          </div>
+          <div class="panel-body raw-body">
+            <textarea id="raw-editor" class="raw-editor" spellcheck="false" placeholder="打开目录后，这里会显示选中文件的完整 YAML / JSON 原文。"></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      优先推荐 Chrome / Edge。没有 metadata 也可以工作；如果通过目录扫描发现 metadata 文件，页面会自动进入增强或完整模式。
+    </footer>
+  </div>
+
+  <script charset="UTF-8" src="./workbench-data.js"></script>
+  <script charset="UTF-8" src="./app.js"></script>
+</body>
+</html>

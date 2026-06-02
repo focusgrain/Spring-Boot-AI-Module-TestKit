@@ -1,0 +1,71 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-05-12T12:43:11.967Z",
+  "cases": [
+    {
+      "caseId": "API-CUSTODY-PREPARE-001",
+      "title": "托管转账预冻结接口用例示例",
+      "type": "api",
+      "caseNature": "success",
+      "priority": "P0",
+      "tags": [
+        "demo",
+        "api",
+        "custody"
+      ],
+      "filePath": "resources/cases/api/TransferClient/prepareCustodyTransfer/success/custody-prepare.yaml",
+      "suite": "asset-api-demo",
+      "entryClass": "TransferClient",
+      "entryMethod": "prepareCustodyTransfer",
+      "entryOperation": "asset.transfer.prepareCustodyTransfer",
+      "primaryOperation": "asset.transfer.prepareCustodyTransfer",
+      "coveredOperations": [
+        "asset.transfer.prepareCustodyTransfer"
+      ]
+    },
+    {
+      "caseId": "API-CUSTODY-WITHDRAW-PREPARE-001",
+      "title": "托管提币预冻结接口用例示例",
+      "type": "api",
+      "caseNature": "success",
+      "priority": "P0",
+      "tags": [
+        "demo",
+        "api",
+        "custody",
+        "withdrawal"
+      ],
+      "filePath": "resources/cases/api/TransferClient/prepareCustodyTransfer/success/custody-withdraw-prepare.yaml",
+      "suite": "asset-api-demo",
+      "entryClass": "TransferClient",
+      "entryMethod": "prepareCustodyTransfer",
+      "entryOperation": "asset.transfer.prepareCustodyTransfer",
+      "primaryOperation": "asset.transfer.prepareCustodyTransfer",
+      "coveredOperations": [
+        "asset.transfer.prepareCustodyTransfer"
+      ]
+    },
+    {
+      "caseId": "SCN-CUSTODY-CANCEL-001",
+      "title": "托管转账预冻结后取消的场景用例示例",
+      "type": "scenario",
+      "caseNature": "success",
+      "priority": "P0",
+      "tags": [
+        "demo",
+        "scenario",
+        "custody"
+      ],
+      "filePath": "resources/cases/scenario/custody/cancel-transfer/success/custody-cancel.yaml",
+      "suite": "asset-scenario-demo",
+      "entryOperation": "asset.transfer.cancelCustodyTransfer",
+      "primaryOperation": "asset.transfer.cancelCustodyTransfer",
+      "coveredOperations": [
+        "asset.transfer.prepareCustodyTransfer",
+        "asset.transfer.cancelCustodyTransfer"
+      ],
+      "businessDomain": "custody",
+      "businessFlow": "cancel-transfer"
+    }
+  ]
+}

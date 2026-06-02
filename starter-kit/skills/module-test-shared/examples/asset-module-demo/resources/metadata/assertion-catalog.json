@@ -1,0 +1,29 @@
+[
+  {
+    "id": "response",
+    "displayName": "接口响应断言",
+    "supported": true,
+    "fields": [
+      "path",
+      "equals"
+    ],
+    "operators": [
+      "equals"
+    ]
+  },
+  {
+    "id": "db",
+    "displayName": "数据库断言",
+    "supported": true,
+    "fields": [
+      "table",
+      "where",
+      "count",
+      "checks"
+    ],
+    "operators": [
+      "count",
+      "equals"
+    ]
+  }
+]

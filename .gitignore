@@ -1,0 +1,15 @@
+/project-design/
+
+# Build outputs
+/target/
+/build/
+/.gradle/
+
+# IDE and local files
+/.idea/
+/.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db

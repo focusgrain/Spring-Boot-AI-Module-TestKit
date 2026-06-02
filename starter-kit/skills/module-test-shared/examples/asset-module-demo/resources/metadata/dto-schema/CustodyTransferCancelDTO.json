@@ -1,0 +1,23 @@
+{
+  "typeName": "CustodyTransferCancelDTO",
+  "source": "resources/cases/scenario/custody/cancel-transfer/success/*.yaml",
+  "status": "inferred",
+  "fields": [
+    {
+      "name": "requestId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "取消请求号",
+      "enumRef": null
+    },
+    {
+      "name": "flowId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "预冻结生成的流程号",
+      "enumRef": null
+    }
+  ]
+}

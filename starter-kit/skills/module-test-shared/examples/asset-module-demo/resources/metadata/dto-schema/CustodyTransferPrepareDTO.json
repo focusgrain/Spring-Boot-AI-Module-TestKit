@@ -1,0 +1,55 @@
+{
+  "typeName": "CustodyTransferPrepareDTO",
+  "source": "resources/cases/api/TransferClient/prepareCustodyTransfer/success/*.yaml + resources/cases/scenario/custody/cancel-transfer/success/*.yaml",
+  "status": "inferred",
+  "fields": [
+    {
+      "name": "requestId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "业务请求号",
+      "enumRef": null
+    },
+    {
+      "name": "from",
+      "type": "object",
+      "required": true,
+      "nullable": false,
+      "description": "来源钱包信息",
+      "enumRef": null
+    },
+    {
+      "name": "to",
+      "type": "object",
+      "required": true,
+      "nullable": false,
+      "description": "目标钱包或外部地址信息",
+      "enumRef": null
+    },
+    {
+      "name": "amount",
+      "type": "number",
+      "required": true,
+      "nullable": false,
+      "description": "转账金额",
+      "enumRef": null
+    },
+    {
+      "name": "transferType",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "转账类型",
+      "enumRef": null
+    },
+    {
+      "name": "metadata",
+      "type": "object",
+      "required": false,
+      "nullable": true,
+      "description": "附加元数据",
+      "enumRef": null
+    }
+  ]
+}

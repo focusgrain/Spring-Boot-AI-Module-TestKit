@@ -1,0 +1,35 @@
+suite: "${scenarioSuiteName}"
+cases:
+  - caseId: "${scenarioCaseId}"
+    title: "${scenarioCaseTitle}"
+    type: scenario
+    priority: P0
+    caseNature: success
+    businessDomain: "${businessDomain}"
+    businessFlow: "${businessFlow}"
+    primaryOperation: "${primaryOperationId}"
+    coveredOperations:
+      - "${primaryOperationId}"
+    tags:
+      - scenario
+      - p0
+    prepare:
+      actions: []
+    steps:
+      - stepId: step1
+        operation: "${primaryOperationId}"
+        args: {}
+        request:
+          dtoType: "${stepRequestDtoType}"
+          body: {}
+        capture: []
+        assertions:
+          response:
+            - path: code
+              equals: "0"
+          db: []
+    finalAssert:
+      response:
+        - path: code
+          equals: "0"
+      db: []

@@ -1,0 +1,32 @@
+[
+  {
+    "enumName": "CaseType",
+    "code": "api",
+    "label": "接口用例",
+    "source": "yaml-case-spec"
+  },
+  {
+    "enumName": "CaseType",
+    "code": "scenario",
+    "label": "场景用例",
+    "source": "yaml-case-spec"
+  },
+  {
+    "enumName": "Priority",
+    "code": "P0",
+    "label": "最高优先级",
+    "source": "yaml-case-spec"
+  },
+  {
+    "enumName": "Priority",
+    "code": "P1",
+    "label": "中优先级",
+    "source": "yaml-case-spec"
+  },
+  {
+    "enumName": "Priority",
+    "code": "P2",
+    "label": "低优先级",
+    "source": "yaml-case-spec"
+  }
+]

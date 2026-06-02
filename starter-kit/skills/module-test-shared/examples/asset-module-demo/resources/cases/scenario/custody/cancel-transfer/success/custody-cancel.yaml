@@ -1,0 +1,117 @@
+suite: asset-scenario-demo
+cases:
+  - caseId: SCN-CUSTODY-CANCEL-001
+    title: 托管转账预冻结后取消的场景用例示例
+    type: scenario
+    priority: P0
+    caseNature: success
+    businessDomain: custody
+    businessFlow: cancel-transfer
+    primaryOperation: asset.transfer.cancelCustodyTransfer
+    coveredOperations:
+      - asset.transfer.prepareCustodyTransfer
+      - asset.transfer.cancelCustodyTransfer
+    tags:
+      - demo
+      - scenario
+      - custody
+    prepare:
+      actions:
+        - action: fixture.variables
+          saveAs: fixture
+          args:
+            support:
+              ecosystemId: 1012122
+              chainId: 8718876696466427000
+              coinId: 8718876762568658000
+              nativeCoinId: 8716594150605722000
+              tokenContract: '0xebeebd3b6600a5282ccb3b734669e4fac1ae3155'
+              coinIds:
+                - 8716594150605722000
+                - 8718876762568658000
+        - action: asset.seed.supportMetadataFixture
+          saveAs: metadata
+          args:
+            ecosystemId: '${fixture.support.ecosystemId}'
+            chainId: '${fixture.support.chainId}'
+            coinIds: '${fixture.support.coinIds}'
+        - action: asset.seed.coldHotWalletFixture
+          saveAs: coldhot
+          args:
+            requestPrefix: scenario_prepare_coldhot
+            ecosystemId: '${fixture.support.ecosystemId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+        - action: asset.seed.custodyWalletFixture
+          saveAs: sourceWallet
+          args:
+            requestPrefix: scenario_prepare_source
+            coldhotWalletId: '${coldhot.coldhotWalletId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+            ledgerBalance: 100
+            walletName: scenario_prepare_source_wallet
+        - action: asset.seed.custodyWalletFixture
+          saveAs: targetWallet
+          args:
+            requestPrefix: scenario_prepare_target
+            coldhotWalletId: '${coldhot.coldhotWalletId}'
+            chainId: '${fixture.support.chainId}'
+            coinId: '${fixture.support.coinId}'
+            ledgerBalance: 0
+            walletName: scenario_prepare_target_wallet
+        - action: fixture.stubResponse
+          args:
+            client: hsmClient
+            method: signTransaction
+            response:
+              code: '0'
+              status: '0'
+              result:
+                signedTx: 0xmodule_test_signed_payload_001
+    steps:
+      - stepId: prepareTransfer
+        operation: asset.transfer.prepareCustodyTransfer
+        request:
+          dtoType: CustodyTransferPrepareDTO
+          body:
+            requestId: '${random.requestId:scenario_prepare_demo}'
+            from:
+              walletType: CUSTODY
+              walletId: '${sourceWallet.custodyWalletId}'
+              chainId: '${fixture.support.chainId}'
+              coinId: '${fixture.support.coinId}'
+              tokenContract: '${fixture.support.tokenContract}'
+            to:
+              walletType: CUSTODY
+              walletId: '${targetWallet.custodyWalletId}'
+              chainId: '${fixture.support.chainId}'
+              coinId: '${fixture.support.coinId}'
+              tokenContract: '${fixture.support.tokenContract}'
+            amount: 18
+            transferType: INTERNAL_TRANSFER
+            metadata:
+              source: moduletest
+              caseId: '${caseId}'
+        capture:
+          - from: result.flowId
+            as: flowId
+        assertions:
+          response:
+            - path: code
+              equals: '0'
+      - stepId: cancelTransfer
+        operation: asset.transfer.cancelCustodyTransfer
+        request:
+          dtoType: CustodyTransferCancelDTO
+          body:
+            requestId: '${random.requestId:scenario_cancel_demo}'
+            flowId: '${flowId}'
+        assertions:
+          response:
+            - path: code
+              equals: '0'
+    finalAssert:
+      response:
+        - path: code
+          equals: '0'

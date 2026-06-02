@@ -1,0 +1,118 @@
+[
+  {
+    "id": "fixture.variables",
+    "displayName": "运行时变量初始化",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "任意 Map 结构"
+    ],
+    "returns": [
+      "保存到 saveAs 对应变量"
+    ]
+  },
+  {
+    "id": "fixture.stubResponse",
+    "displayName": "外部依赖 Stub 响应注入",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "client",
+      "method",
+      "response | sequence"
+    ],
+    "returns": []
+  },
+  {
+    "id": "fixture.sql",
+    "displayName": "执行内联 SQL",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "statements"
+    ],
+    "returns": []
+  },
+  {
+    "id": "fixture.sqlFile",
+    "displayName": "执行 SQL 文件",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "path"
+    ],
+    "returns": []
+  },
+  {
+    "id": "asset.seed.supportMetadataFixture",
+    "displayName": "支撑元数据预置",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "ecosystemId",
+      "chainId",
+      "coinIds"
+    ],
+    "returns": [
+      "metadata"
+    ]
+  },
+  {
+    "id": "asset.seed.coldHotWalletFixture",
+    "displayName": "冷热钱包预置",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "requestPrefix",
+      "ecosystemId",
+      "chainId",
+      "coinId"
+    ],
+    "returns": [
+      "coldhotWalletId"
+    ]
+  },
+  {
+    "id": "asset.seed.custodyWalletFixture",
+    "displayName": "托管钱包预置",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "requestPrefix",
+      "coldhotWalletId",
+      "chainId",
+      "coinId",
+      "ledgerBalance",
+      "walletName"
+    ],
+    "returns": [
+      "custodyWalletId"
+    ]
+  },
+  {
+    "id": "asset.seed.custodyPayoutAddressFundsFixture",
+    "displayName": "提币出金地址资金预置",
+    "source": "AssetModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "coldhotWalletId",
+      "chainId",
+      "coinId",
+      "nativeCoinId",
+      "tokenContract",
+      "assetBalance",
+      "nativeBalance"
+    ],
+    "returns": [
+      "payoutAddress"
+    ]
+  }
+]
