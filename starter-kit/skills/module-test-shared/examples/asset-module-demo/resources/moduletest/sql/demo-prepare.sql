@@ -1,0 +1,2 @@
+-- Placeholder SQL resource for asset.seed.demoCustodyTransferFixture preparation.
+-- No executable preparation statements are included because the demo table contract is not confirmed.

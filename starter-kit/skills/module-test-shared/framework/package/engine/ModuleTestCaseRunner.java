@@ -210,7 +210,7 @@ public class ModuleTestCaseRunner {
                 report.target = assertion.getPath();
                 report.expected = runtime.cloneForReport(expected);
                 report.actual = runtime.cloneForReport(actual);
-                report.displayName = "鍝嶅簲 " + assertion.getPath() + " 搴旂瓑浜?" + reportValue(expected);
+                report.displayName = "响应 " + assertion.getPath() + " 应等于 " + reportValue(expected);
                 try {
                     Assertions.assertEquals(normalize(expected), normalize(actual),
                             "response assertion failed at path: " + assertion.getPath());
@@ -250,8 +250,8 @@ public class ModuleTestCaseRunner {
             report.actual = actualCount;
             report.querySql = countSql;
             report.queryResult = runtime.cloneForReport(actualCount);
-            report.displayName = "鏁版嵁搴?" + assertion.getTable() + " where " + whereClause
-                    + " 搴旀湁 " + reportValue(assertion.getCount()) + " 鏉?;
+            report.displayName = "数据库 " + assertion.getTable() + " where " + whereClause
+                    + " 应有 " + reportValue(assertion.getCount()) + " 条";
             try {
                 Assertions.assertEquals(assertion.getCount(), actualCount,
                         "db count assertion failed for table: " + assertion.getTable());
@@ -280,7 +280,7 @@ public class ModuleTestCaseRunner {
             report.querySql = querySql;
             report.queryResult = runtime.cloneForReport(rows);
             report.passed = false;
-            report.displayName = "鏁版嵁搴?" + assertion.getTable() + " where " + whereClause + " 搴斿瓨鍦ㄨ褰?;
+            report.displayName = "数据库 " + assertion.getTable() + " where " + whereClause + " 应存在记录";
             report.message = "db row assertion failed, row not found: " + querySql;
             assertionReports.add(report);
             Assertions.fail(report.message);
@@ -300,8 +300,8 @@ public class ModuleTestCaseRunner {
             report.actual = runtime.cloneForReport(actual);
             report.querySql = querySql;
             report.queryResult = runtime.cloneForReport(row);
-            report.displayName = "鏁版嵁搴?" + assertion.getTable() + "." + columnAssertion.getColumn()
-                    + " where " + whereClause + " 搴旂瓑浜?" + reportValue(expected);
+            report.displayName = "数据库 " + assertion.getTable() + "." + columnAssertion.getColumn()
+                    + " where " + whereClause + " 应等于 " + reportValue(expected);
             try {
                 Assertions.assertEquals(normalize(expected), normalize(actual),
                         "db column assertion failed for " + assertion.getTable() + "." + columnAssertion.getColumn());
