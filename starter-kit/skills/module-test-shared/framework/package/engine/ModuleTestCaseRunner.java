@@ -337,7 +337,8 @@ public class ModuleTestCaseRunner {
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> cloneMap(ModuleTestRuntime runtime, Object value) {
-        if (value instanceof Map<?, ?> map) {
+        if (value instanceof Map<?, ?>) {
+            Map<?, ?> map = (Map<?, ?>) value;
             return (Map<String, Object>) runtime.cloneForReport(map);
         }
         return new LinkedHashMap<String, Object>();

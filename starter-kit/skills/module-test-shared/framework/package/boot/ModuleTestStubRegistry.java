@@ -40,7 +40,8 @@ public class ModuleTestStubRegistry {
         invocationRecords.computeIfAbsent(clientName, key -> new ArrayList<InvocationRecord>())
                 .add(new InvocationRecord(clientName, method.getName(), args == null ? new ArrayList<Object>() : Arrays.asList(args)));
         Object configured = configuredResponses.getOrDefault(clientName, new LinkedHashMap<String, Object>()).get(method.getName());
-        if (configured instanceof Deque<?> queue) {
+        if (configured instanceof Deque<?>) {
+            Deque<?> queue = (Deque<?>) configured;
             configured = queue.isEmpty() ? null : queue.pollFirst();
         }
         if (configured == null) {

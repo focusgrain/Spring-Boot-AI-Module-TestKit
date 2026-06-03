@@ -20,12 +20,15 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 public class ModuleTestRunReportManager {
 
@@ -187,7 +190,7 @@ public class ModuleTestRunReportManager {
 
     private void writeCaseReport(ModuleTestCaseReport caseReport) {
         String suiteDir = sanitizePathSegment(simpleName(runReport.suiteClass));
-        String typeDir = sanitizePathSegment(caseReport.type == null || caseReport.type.isBlank() ? "unknown" : caseReport.type);
+        String typeDir = sanitizePathSegment(isBlank(caseReport.type) ? "unknown" : caseReport.type);
         String fileName = sanitizePathSegment(caseReport.caseId) + ".js";
         Path output = runDirectory.resolve("cases").resolve(suiteDir).resolve(typeDir).resolve(fileName);
         caseReport.reportPath = reportRoot.relativize(output).toString().replace('\\', '/');
@@ -211,7 +214,7 @@ public class ModuleTestRunReportManager {
                 files.add("runs/" + runReport.runId + "/run-summary.js");
                 files.add("runs/" + runReport.runId + "/environment.js");
                 for (ModuleTestCaseSummary summary : runReport.caseResults) {
-                    if (summary.reportPath != null && !summary.reportPath.isBlank()) {
+                    if (summary.reportPath != null && !isBlank(summary.reportPath)) {
                         files.add(summary.reportPath);
                     }
                 }
@@ -236,10 +239,11 @@ public class ModuleTestRunReportManager {
         List<Map<String, Object>> files = new ArrayList<Map<String, Object>>();
         Map<?, ?> manifest = Files.exists(manifestPath)
                 ? objectMapper.readValue(manifestPath.toFile(), Map.class)
-                : Map.of();
+                : Collections.emptyMap();
         addWorkbenchScannedFiles(files);
         Object manifestFiles = manifest.get("files");
-        if (manifestFiles instanceof List<?> list) {
+        if (manifestFiles instanceof List<?>) {
+            List<?> list = (List<?>) manifestFiles;
             for (Object item : list) {
                 addWorkbenchManifestFile(workbenchDirectory, files, item);
             }
@@ -272,8 +276,10 @@ public class ModuleTestRunReportManager {
             return;
         }
         Path resourceDirectory = moduleDirectory.resolve("src/test/resources");
-        addWorkbenchScannedDirectory(files, moduleDirectory, resourceDirectory.resolve("moduletest/cases"), Set.of(".yaml", ".yml", ".json"));
-        addWorkbenchScannedDirectory(files, moduleDirectory, resourceDirectory.resolve("moduletest/metadata"), Set.of(".json", ".yaml", ".yml"));
+        addWorkbenchScannedDirectory(files, moduleDirectory, resourceDirectory.resolve("moduletest/cases"),
+                Collections.unmodifiableSet(new LinkedHashSet<String>(Arrays.asList(".yaml", ".yml", ".json"))));
+        addWorkbenchScannedDirectory(files, moduleDirectory, resourceDirectory.resolve("moduletest/metadata"),
+                Collections.unmodifiableSet(new LinkedHashSet<String>(Arrays.asList(".json", ".yaml", ".yml"))));
     }
 
     private void addWorkbenchScannedDirectory(List<Map<String, Object>> files,
@@ -283,7 +289,7 @@ public class ModuleTestRunReportManager {
         if (!Files.isDirectory(directory)) {
             return;
         }
-        try (var stream = Files.walk(directory)) {
+        try (Stream<Path> stream = Files.walk(directory)) {
             stream.filter(Files::isRegularFile)
                     .filter(path -> extensions.contains(fileExtension(path)))
                     .sorted(Comparator.comparing(path -> moduleDirectory.relativize(path).toString().replace('\\', '/')))
@@ -292,7 +298,7 @@ public class ModuleTestRunReportManager {
     }
 
     private void addWorkbenchManifestFile(Path workbenchDirectory, List<Map<String, Object>> files, Object item) {
-        Map<?, ?> entry = item instanceof Map<?, ?> map ? map : null;
+        Map<?, ?> entry = item instanceof Map<?, ?> ? (Map<?, ?>) item : null;
         String path = entry == null ? normalizeText(item) : normalizeText(firstNonBlank(entry.get("path"), entry.get("url")));
         if (path == null) {
             return;
@@ -315,7 +321,7 @@ public class ModuleTestRunReportManager {
             }
             Map<String, Object> file = new LinkedHashMap<String, Object>();
             file.put("path", normalizedDisplayPath);
-            file.put("text", Files.readString(resolvedPath, StandardCharsets.UTF_8));
+            file.put("text", new String(Files.readAllBytes(resolvedPath), StandardCharsets.UTF_8));
             files.add(file);
         } catch (IOException ignored) {
             // Keep the workbench usable even if one optional file is missing or unreadable.
@@ -338,7 +344,7 @@ public class ModuleTestRunReportManager {
             return null;
         }
         String text = String.valueOf(value).trim();
-        return text.isBlank() ? null : text;
+        return isBlank(text) ? null : text;
     }
 
     private Set<String> readExistingWorkbenchIndex(Path indexPath) {
@@ -349,7 +355,8 @@ public class ModuleTestRunReportManager {
         try {
             Map<?, ?> existing = readWorkbenchIndex(indexPath);
             Object existingFiles = existing.get("files");
-            if (existingFiles instanceof List<?> list) {
+            if (existingFiles instanceof List<?>) {
+                List<?> list = (List<?>) existingFiles;
                 for (Object item : list) {
                     String reportPath = normalizeReportPath(item);
                     if (reportPath != null && reportFileExists(reportPath)) {
@@ -368,7 +375,7 @@ public class ModuleTestRunReportManager {
             return null;
         }
         String value = String.valueOf(item).trim().replace('\\', '/');
-        if (value.isBlank() || value.startsWith("/") || value.contains("..")) {
+        if (isBlank(value) || value.startsWith("/") || value.contains("..")) {
             return null;
         }
         return value;
@@ -381,11 +388,11 @@ public class ModuleTestRunReportManager {
     }
 
     private Map<?, ?> readWorkbenchIndex(Path indexPath) throws IOException {
-        String content = Files.readString(indexPath, StandardCharsets.UTF_8).trim();
+        String content = new String(Files.readAllBytes(indexPath), StandardCharsets.UTF_8).trim();
         int start = content.indexOf('{');
         int end = content.lastIndexOf('}');
         if (start < 0 || end < start) {
-            return Map.of();
+            return Collections.emptyMap();
         }
         return objectMapper.readValue(content.substring(start, end + 1), Map.class);
     }
@@ -408,7 +415,7 @@ public class ModuleTestRunReportManager {
         String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(payload);
         String script = REPORTS_GLOBAL + " = " + REPORTS_GLOBAL + " || [];\n"
                 + REPORTS_GLOBAL + ".push(" + json + ");\n";
-        Files.writeString(tempPath, script, StandardCharsets.UTF_8);
+        Files.write(tempPath, script.getBytes(StandardCharsets.UTF_8));
         moveAtomically(tempPath, output);
     }
 
@@ -416,7 +423,7 @@ public class ModuleTestRunReportManager {
         Object sanitized = reportWriter.sanitize(value);
         Path tempPath = createSiblingTempFile(indexPath);
         String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(sanitized);
-        Files.writeString(tempPath, REPORT_INDEX_GLOBAL + " = " + json + ";\n", StandardCharsets.UTF_8);
+        Files.write(tempPath, (REPORT_INDEX_GLOBAL + " = " + json + ";\n").getBytes(StandardCharsets.UTF_8));
         moveAtomically(tempPath, indexPath);
     }
 
@@ -424,7 +431,7 @@ public class ModuleTestRunReportManager {
         Object sanitized = reportWriter.sanitize(value);
         Path tempPath = createSiblingTempFile(dataPath);
         String json = objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(sanitized);
-        Files.writeString(tempPath, "window.MODULE_TEST_WORKBENCH_DATA = " + json + ";\n", StandardCharsets.UTF_8);
+        Files.write(tempPath, ("window.MODULE_TEST_WORKBENCH_DATA = " + json + ";\n").getBytes(StandardCharsets.UTF_8));
         moveAtomically(tempPath, dataPath);
     }
 
@@ -505,10 +512,14 @@ public class ModuleTestRunReportManager {
     }
 
     private String sanitizePathSegment(String value) {
-        if (value == null || value.isBlank()) {
+        if (isBlank(value)) {
             return "unknown";
         }
         return value.replaceAll("[^a-zA-Z0-9._-]", "_");
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 
     private String simpleName(String className) {

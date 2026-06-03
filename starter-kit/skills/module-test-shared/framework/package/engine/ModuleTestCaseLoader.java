@@ -9,8 +9,10 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ModuleTestCaseLoader {
 
@@ -33,12 +35,12 @@ public class ModuleTestCaseLoader {
     }
 
     public List<String> expandClasspathLocations(String classpathLocationOrDirectory) {
-        if (classpathLocationOrDirectory == null || classpathLocationOrDirectory.isBlank()) {
-            return List.of();
+        if (classpathLocationOrDirectory == null || classpathLocationOrDirectory.trim().isEmpty()) {
+            return Collections.emptyList();
         }
         String normalized = classpathLocationOrDirectory.trim().replace('\\', '/');
         if (normalized.endsWith(".yaml") || normalized.endsWith(".yml")) {
-            return List.of(normalized);
+            return Collections.singletonList(normalized);
         }
         String directory = normalized.endsWith("/") ? normalized.substring(0, normalized.length() - 1) : normalized;
         try {
@@ -46,7 +48,7 @@ public class ModuleTestCaseLoader {
             collectMatches(results, directory, "classpath*:" + directory + "/**/*.yaml");
             collectMatches(results, directory, "classpath*:" + directory + "/**/*.yml");
             results.sort(Comparator.naturalOrder());
-            return results.stream().distinct().toList();
+            return results.stream().distinct().collect(Collectors.toList());
         } catch (IOException exception) {
             throw new IllegalStateException("failed to resolve module test case directory: " + classpathLocationOrDirectory, exception);
         }

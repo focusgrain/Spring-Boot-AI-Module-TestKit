@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 /**
  * Runs module-test baseline SQL before any suite/case executes.
@@ -60,7 +61,7 @@ public class ModuleTestBaselineInitializer implements InitializingBean {
         List<Resource> scripts = Arrays.stream(resources)
                 .filter(Resource::isReadable)
                 .sorted(Comparator.comparing(this::resourceName))
-                .toList();
+                .collect(Collectors.toList());
 
         if (scripts.isEmpty()) {
             log.warn("no module-test baseline sql found, locationPattern={}; confirm whether baseline is not required", locationPattern);
@@ -89,14 +90,12 @@ public class ModuleTestBaselineInitializer implements InitializingBean {
     }
 
     private void ensureHistoryTable() {
-        jdbcTemplate.execute("""
-                create table if not exists moduletest_baseline_history (
-                    script_name varchar(512) primary key,
-                    checksum varchar(64) not null,
-                    executed_at timestamp not null,
-                    status varchar(32) not null
-                )
-                """);
+        jdbcTemplate.execute("create table if not exists moduletest_baseline_history (\n"
+                + "    script_name varchar(512) primary key,\n"
+                + "    checksum varchar(64) not null,\n"
+                + "    executed_at timestamp not null,\n"
+                + "    status varchar(32) not null\n"
+                + ")\n");
     }
 
     private void executeIfNecessary(Resource script) throws Exception {
@@ -123,17 +122,15 @@ public class ModuleTestBaselineInitializer implements InitializingBean {
                 jdbcTemplate.execute(trimmed);
             }
         }
-        jdbcTemplate.update("""
-                insert into moduletest_baseline_history(script_name, checksum, executed_at, status)
-                values (?, ?, ?, 'SUCCESS')
-                """, scriptName, checksum, LocalDateTime.now());
+        jdbcTemplate.update("insert into moduletest_baseline_history(script_name, checksum, executed_at, status)\n"
+                + "values (?, ?, ?, 'SUCCESS')\n", scriptName, checksum, LocalDateTime.now());
     }
 
     private List<String> splitStatements(String sql) {
         return Arrays.stream(sql.split(";"))
                 .map(String::trim)
                 .filter(item -> !item.isEmpty())
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private String resourceName(Resource resource) {

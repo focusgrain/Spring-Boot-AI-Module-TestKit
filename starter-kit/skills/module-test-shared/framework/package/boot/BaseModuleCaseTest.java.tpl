@@ -27,6 +27,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import java.nio.file.Files;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -141,7 +142,7 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
             if (caseReport.error == null) {
                 caseReport.error = buildFailure(throwable);
             }
-            if (caseReport.stage == null || caseReport.stage.isBlank() || "COMPLETED".equals(caseReport.stage)) {
+            if (isBlank(caseReport.stage) || "COMPLETED".equals(caseReport.stage)) {
                 caseReport.stage = "ERROR";
             }
             throw throwable;
@@ -150,9 +151,13 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
             caseReport.durationMs = Duration.between(startedAt, Instant.now()).toMillis();
             caseReport.runtimeSnapshot = runtime.snapshotVisibleVariables();
             caseReport.runtimeSummary = buildRuntimeSummary(runtime);
-            caseReport.stubInvocations.addAll(runtime.cloneForReport(stubRegistry.getAllInvocationRecords()) instanceof Collection<?> records
-                    ? records.stream().map(item -> runtime.cloneForReport(item)).collect(Collectors.toList())
-                    : java.util.List.of());
+            Object clonedStubInvocations = runtime.cloneForReport(stubRegistry.getAllInvocationRecords());
+            if (clonedStubInvocations instanceof Collection<?>) {
+                Collection<?> records = (Collection<?>) clonedStubInvocations;
+                caseReport.stubInvocations.addAll(records.stream().map(item -> runtime.cloneForReport(item)).collect(Collectors.toList()));
+            } else {
+                caseReport.stubInvocations.addAll(Collections.emptyList());
+            }
             for (ModuleTestReportContributor contributor : reportContributors) {
                 contributor.contributeCase(runtime, caseReport);
             }
@@ -174,17 +179,18 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
         }
         Path moduleRoot = resolveModuleRoot();
         String configuredRoot = firstConfiguredProperty("moduletest.report.root", "${projectPropertyPrefix}.moduletest.report.root");
-        Path reportRoot = configuredRoot == null || configuredRoot.isBlank()
-                ? moduleRoot.resolve(Path.of("doc", "temp", "test-reports"))
-                : Path.of(configuredRoot);
+        Path reportRoot = isBlank(configuredRoot)
+                ? moduleRoot.resolve(Paths.get("doc", "temp", "test-reports"))
+                : Paths.get(configuredRoot);
         Map<String, Object> extraEnvironment = new LinkedHashMap<String, Object>();
         extraEnvironment.put("activeProfiles", environment.getActiveProfiles());
         extraEnvironment.put("springDatasourceUrl", environment.getProperty("spring.datasource.url"));
         extraEnvironment.put("serverPort", environment.getProperty("server.port"));
-        extraEnvironment.put("reportStructure", Map.of(
-                "runSummary", "runs/<runId>/run-summary.js",
-                "environment", "runs/<runId>/environment.js",
-                "caseDetail", "runs/<runId>/cases/<suite>/<caseType>/<caseId>.js"));
+        Map<String, String> reportStructure = new LinkedHashMap<String, String>();
+        reportStructure.put("runSummary", "runs/<runId>/run-summary.js");
+        reportStructure.put("environment", "runs/<runId>/environment.js");
+        reportStructure.put("caseDetail", "runs/<runId>/cases/<suite>/<caseType>/<caseId>.js");
+        extraEnvironment.put("reportStructure", Collections.unmodifiableMap(reportStructure));
         for (ModuleTestReportContributor contributor : reportContributors) {
             contributor.contributeEnvironment(extraEnvironment);
         }
@@ -241,7 +247,7 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
         java.util.List<CaseWithSource> caseDefinitions = new ArrayList<CaseWithSource>();
         Map<String, String> caseSources = new LinkedHashMap<String, String>();
         for (String classpathLocation : classpathLocations) {
-            if (classpathLocation == null || classpathLocation.isBlank()) {
+            if (isBlank(classpathLocation)) {
                 continue;
             }
             ModuleTestCaseFile caseFile = moduleTestCaseLoader.load(classpathLocation);
@@ -250,7 +256,7 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
             }
             for (ModuleTestCaseFile.CaseDefinition caseDefinition : caseFile.getCases()) {
                 String normalizedCaseId = normalize(caseDefinition.getCaseId());
-                if (!normalizedCaseId.isBlank()) {
+                if (!isBlank(normalizedCaseId)) {
                     String previousSource = caseSources.putIfAbsent(normalizedCaseId, classpathLocation);
                     if (previousSource != null) {
                         throw new IllegalStateException("duplicate module test caseId: "
@@ -265,7 +271,7 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
 
     private java.util.List<String> resolveClasspathLocations(Collection<String> classpathLocations) {
         if (classpathLocations == null || classpathLocations.isEmpty()) {
-            return java.util.List.of();
+            return Collections.emptyList();
         }
         java.util.List<String> resolved = new ArrayList<String>();
         for (String classpathLocation : classpathLocations) {
@@ -283,17 +289,17 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
             return "";
         }
         return classpathLocations.stream()
-                .filter(item -> item != null && !item.isBlank())
+                .filter(item -> !isBlank(item))
                 .collect(Collectors.joining(","));
     }
 
     private Path resolveModuleRoot() {
         String configuredModuleRoot = firstConfiguredProperty("moduletest.module.root", "${projectPropertyPrefix}.moduletest.module.root");
-        if (configuredModuleRoot != null && !configuredModuleRoot.isBlank()) {
-            return Path.of(configuredModuleRoot);
+        if (!isBlank(configuredModuleRoot)) {
+            return Paths.get(configuredModuleRoot);
         }
         try {
-            Path location = Path.of(getClass().getProtectionDomain().getCodeSource().getLocation().toURI()).toAbsolutePath();
+            Path location = Paths.get(getClass().getProtectionDomain().getCodeSource().getLocation().toURI()).toAbsolutePath();
             Path current = Files.isDirectory(location) ? location : location.getParent();
             while (current != null) {
                 if (Files.exists(current.resolve("pom.xml")) && Files.exists(current.resolve("src"))) {
@@ -319,11 +325,15 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
     protected String firstConfiguredProperty(String... keys) {
         for (String key : keys) {
             String value = environment.getProperty(key);
-            if (value != null && !value.isBlank()) {
+            if (!isBlank(value)) {
                 return value;
             }
         }
         return null;
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.trim().isEmpty();
     }
 
     private static final class CaseWithSource {

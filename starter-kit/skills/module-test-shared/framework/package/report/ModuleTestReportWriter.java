@@ -10,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ModuleTestReportWriter {
 
@@ -44,7 +45,8 @@ public class ModuleTestReportWriter {
         if (isSensitiveKey(key)) {
             return REDACTED;
         }
-        if (value instanceof Map<?, ?> mapValue) {
+        if (value instanceof Map<?, ?>) {
+            Map<?, ?> mapValue = (Map<?, ?>) value;
             Map<String, Object> sanitized = new LinkedHashMap<String, Object>();
             for (Map.Entry<?, ?> entry : mapValue.entrySet()) {
                 String childKey = String.valueOf(entry.getKey());
@@ -52,17 +54,21 @@ public class ModuleTestReportWriter {
             }
             return sanitized;
         }
-        if (value instanceof List<?> listValue) {
-            return listValue.stream().map(item -> redact(key, item)).toList();
+        if (value instanceof List<?>) {
+            List<?> listValue = (List<?>) value;
+            return listValue.stream().map(item -> redact(key, item)).collect(Collectors.toList());
         }
-        if (value instanceof CharSequence charSequence && isSensitiveValue(key, charSequence.toString())) {
-            return REDACTED;
+        if (value instanceof CharSequence) {
+            CharSequence charSequence = (CharSequence) value;
+            if (isSensitiveValue(key, charSequence.toString())) {
+                return REDACTED;
+            }
         }
         return value;
     }
 
     private boolean isSensitiveKey(String key) {
-        if (key == null || key.isBlank()) {
+        if (key == null || key.trim().isEmpty()) {
             return false;
         }
         String normalized = key.toLowerCase(Locale.ROOT);
