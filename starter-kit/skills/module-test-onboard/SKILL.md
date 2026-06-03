@@ -28,7 +28,7 @@ starter-kit/skills/
 出现以下情况时使用本技能：
 
 1. 用户要求“首次接入模块测试”“给这个 Spring Boot 模块生成 moduletest”“跑通最小模块测试闭环”。
-2. 项目中尚无 `src/test/resources/moduletest/cases` 或 `doc/temp/test-analysis`。
+2. 项目中同时尚无 `src/test/resources/moduletest/cases` 和 `doc/temp/test-analysis`，默认按首次接入处理；已有任一资产时仍按 `module-test-analyze` 增量规则处理。
 3. 项目已有零散测试资产，但用户希望按标准技能链重新收敛为可评审、可执行、可追踪的模块测试资产。
 4. 用户不知道应先调用哪个技能，需要一个统一入口串联分析、基座、用例、metadata 和执行。
 
@@ -73,7 +73,7 @@ starter-kit/skills/
 
 ### 5.1 阶段 A：分析接入边界
 
-调用或按 `module-test-analyze` 执行 `initial-bootstrap`。
+调用或按 `module-test-analyze` 的模式选择规则执行；首次接入时为 `initial-bootstrap`。
 
 职责边界：
 
