@@ -51,6 +51,8 @@ starter-kit/skills/
 5. `../module-test-metadata-create/SKILL.md`
 6. `../module-test-execute/SKILL.md`
 
+阅读策略说明：本技能作为 orchestrator/onboarding 编排入口，为理解首次接入的完整默认调用步骤流程，可以预读上述下游 sibling skill；该例外仅适用于本技能，不推广到普通技能。普通技能仍必须遵守 `../module-test-shared/MANDATORY-READING.md` 的最小必要阅读策略。
+
 共享规范只读取完成当前阶段所需的最小集合。不得修改 `module-test-shared` 的 framework、templates、examples、schemas、tools 或共享规范来绕过项目接入问题。
 
 ## 4. 输入
