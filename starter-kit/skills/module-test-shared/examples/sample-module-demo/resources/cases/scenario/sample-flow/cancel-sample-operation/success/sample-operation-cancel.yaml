@@ -1,0 +1,144 @@
+suite: sample-scenario-demo
+cases:
+  - caseId: SCN-DEMO-CANCEL-001
+    title: 示例操作预处理后取消的场景用例示例
+    type: scenario
+    priority: P0
+    caseNature: success
+    businessDomain: sample-flow
+    businessFlow: cancel-sample-operation
+    scenarioVariant: normal
+    primaryOperation: sample.operation.cancelSampleOperation
+    coveredOperations:
+      - sample.operation.prepareSampleOperation
+      - sample.operation.cancelSampleOperation
+    tags:
+      - demo
+      - scenario
+      - demo
+    prepare:
+      actions:
+        - action: fixture.variables
+          saveAs: fixture
+          args:
+            referenceData:
+              primaryId: 1001
+              secondaryId: 2001
+              typeCode: 3001
+              backupTypeCode: 3002
+              referenceRef: 'SAMPLE-REF-2001'
+              typeCodes:
+                - 3002
+                - 3001
+        - action: sample.seed.referenceDataFixture
+          saveAs: referenceDataResult
+          args:
+            primaryId: '${fixture.referenceData.primaryId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCodes: '${fixture.referenceData.typeCodes}'
+        - action: sample.seed.relationFixture
+          saveAs: relation
+          args:
+            requestPrefix: scenario_prepare_relation
+            primaryId: '${fixture.referenceData.primaryId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCode: '${fixture.referenceData.typeCode}'
+        - action: sample.seed.sampleRecordFixture
+          saveAs: primaryEntity
+          args:
+            requestPrefix: scenario_prepare_source
+            relationId: '${relation.relationId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCode: '${fixture.referenceData.typeCode}'
+            sampleValue: 100
+            entityName: scenario_prepare_primary_entity
+        - action: sample.seed.sampleRecordFixture
+          saveAs: targetEntity
+          args:
+            requestPrefix: scenario_prepare_target
+            relationId: '${relation.relationId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCode: '${fixture.referenceData.typeCode}'
+            sampleValue: 0
+            entityName: scenario_prepare_target_entity
+        - action: fixture.stubResponse
+          args:
+            client: referenceClient
+            method: applyReference
+            response:
+              code: '0'
+              status: '0'
+              result:
+                referenceMarker: SAMPLE-REFERENCE-MARKER-001
+    steps:
+      - stepId: prepareOperation
+        operation: sample.operation.prepareSampleOperation
+        request:
+          dtoType: SampleOperationPrepareDTO
+          body:
+            requestId: '${random.requestId:scenario_prepare_demo}'
+            primary:
+              entityRole: PRIMARY_ENTITY
+              sampleRecordId: '${primaryEntity.sampleRecordId}'
+              secondaryId: '${fixture.referenceData.secondaryId}'
+              typeCode: '${fixture.referenceData.typeCode}'
+              referenceRef: '${fixture.referenceData.referenceRef}'
+            secondary:
+              entityRole: PRIMARY_ENTITY
+              sampleRecordId: '${targetEntity.sampleRecordId}'
+              secondaryId: '${fixture.referenceData.secondaryId}'
+              typeCode: '${fixture.referenceData.typeCode}'
+              referenceRef: '${fixture.referenceData.referenceRef}'
+            sampleValue: 18
+            executionMode: STANDARD_MODE
+            metadata:
+              source: moduletest
+              caseId: '${caseId}'
+        capture:
+          - from: result.flowId
+            as: flowId
+        assertions:
+          response:
+            - path: code
+              equals: '0'
+            - path: result.flowId
+              equals: '${flowId}'
+          db:
+            - table: sample_operation_flow
+              where: "flow_id = '${flowId}'"
+              count: 1
+              checks:
+                - column: status
+                  equals: PREPARED
+      - stepId: cancelOperation
+        operation: sample.operation.cancelSampleOperation
+        request:
+          dtoType: SampleOperationCancelDTO
+          body:
+            requestId: '${random.requestId:scenario_cancel_demo}'
+            flowId: '${flowId}'
+        assertions:
+          response:
+            - path: code
+              equals: '0'
+          db:
+            - table: sample_operation_flow
+              where: "flow_id = '${flowId}'"
+              count: 1
+              checks:
+                - column: status
+                  equals: CANCELLED
+    finalAssert:
+      response:
+        - path: code
+          equals: '0'
+      db:
+        - table: sample_operation_flow
+          where: "flow_id = '${flowId}'"
+          count: 1
+          checks:
+            - column: status
+              equals: CANCELLED
+        - table: sample_operation_audit
+          where: "flow_id = '${flowId}' and event_type = 'CANCELLED'"
+          count: 1

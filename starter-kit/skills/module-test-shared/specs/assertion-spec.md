@@ -1,4 +1,4 @@
-﻿# Assertion 规范
+# Assertion 规范
 
 ## 1. 目标
 
@@ -38,7 +38,7 @@ response:
 
 - `code`
 - `result.flowId`
-- `result.items.0.address`
+- `result.items.0.contactRef`
 
 ### 3.4 当前支持能力
 
@@ -60,7 +60,7 @@ response:
 
 ```yaml
 db:
-  - table: demo_order
+  - table: demo_resource
     where: "flow_id = '${flowId}'"
     count: 1
     checks:
@@ -119,6 +119,12 @@ where: "flow_id = '${flowId}'"
 
 1. 关键业务表是否落记录。
 2. 关键状态字段是否正确。
+
+### 6.3 对端响应与 stub 边界
+
+当前共享 runner 的 YAML 断言只支持被测 operation 的 `response` 和数据库 `db` 事实。外部依赖 stub 响应可以在 `prepare.actions[]` 中配置，并可通过结构化报告回看调用记录，但不能在 YAML 中伪造 `stub`、`peerResponse` 或 `externalResponse` 断言。
+
+如果某个项目确实需要断言对端响应，必须先在 runner、report model、assertion spec 和示例 case 中补齐同一套能力；补齐前，AI 只能把该需求写入 Scenario Implementation Contract 的人工确认项或执行报告回看项。
 
 ## 7. 当前不建议擅自使用的断言类型
 

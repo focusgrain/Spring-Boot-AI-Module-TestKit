@@ -1,0 +1,55 @@
+{
+  "typeName": "SampleOperationPrepareDTO",
+  "source": "resources/cases/api/SampleOperationClient/prepareSampleOperation/success/*.yaml + resources/cases/scenario/sample-flow/cancel-sample-operation/success/*.yaml",
+  "status": "inferred",
+  "fields": [
+    {
+      "name": "requestId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "业务请求 ID",
+      "enumRef": null
+    },
+    {
+      "name": "primary",
+      "type": "object",
+      "required": true,
+      "nullable": false,
+      "description": "主要实体信息",
+      "enumRef": null
+    },
+    {
+      "name": "secondary",
+      "type": "object",
+      "required": true,
+      "nullable": false,
+      "description": "辅助实体信息",
+      "enumRef": null
+    },
+    {
+      "name": "sampleValue",
+      "type": "number",
+      "required": true,
+      "nullable": false,
+      "description": "操作示例值",
+      "enumRef": null
+    },
+    {
+      "name": "executionMode",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "操作模式",
+      "enumRef": null
+    },
+    {
+      "name": "referenceData",
+      "type": "object",
+      "required": false,
+      "nullable": true,
+      "description": "附加 metadata",
+      "enumRef": null
+    }
+  ]
+}

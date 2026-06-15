@@ -8,6 +8,7 @@
 # IDE and local files
 /.idea/
 /.vscode/
+/.tmp*/
 *.iml
 
 # OS files

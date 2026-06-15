@@ -268,7 +268,7 @@ public class ModuleTestCaseRunner {
         if (assertion.getChecks() == null || assertion.getChecks().isEmpty()) {
             return;
         }
-        String querySql = "select * from " + assertion.getTable() + " where " + whereClause + " limit 1";
+        String querySql = "select * from " + assertion.getTable() + " where " + whereClause;
         List<Map<String, Object>> rows = jdbcTemplate.queryForList(querySql);
         if (rows.isEmpty()) {
             ModuleTestAssertionReport report = new ModuleTestAssertionReport();

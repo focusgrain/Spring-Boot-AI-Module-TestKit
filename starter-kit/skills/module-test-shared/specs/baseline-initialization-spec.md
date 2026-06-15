@@ -1,4 +1,4 @@
-﻿# 测试环境 Baseline 初始化规范
+# 测试环境 Baseline 初始化规范
 
 ## 1. 目标
 
@@ -10,9 +10,9 @@ baseline 初始化负责让测试数据库达到真实系统启动后的基线�
 
 | 类型 | 典型内容 | 推荐位置 |
 | --- | --- | --- |
-| 系统基线预置 | 字典、租户、系统参数、权限、规则模板、工作流预置、审批配置 | baseline 初始化阶段 |
-| 场景共享前置 | 当前场景需要的账户、订单、策略、地址池、余额 | `project.seed.*` 或小范围 `fixture.sqlFile` |
-| 用例临时数据 | requestId、测试订单、stub 响应、临时变量 | YAML `prepare.actions[]` |
+| 系统基线预置 | 字典、租户、系统参数、权限、参考模板、工作流预置、审核配置 | baseline 初始化阶段 |
+| 场景共享前置 | 当前场景需要的参考记录、资源、策略、配置项、状态值 | `project.seed.*` 或小范围 `fixture.sqlFile` |
+| 用例临时数据 | requestId、测试资源、stub 响应、临时变量 | YAML `prepare.actions[]` |
 
 硬规则：
 
@@ -41,32 +41,23 @@ src/test/java/.../moduletest/project/baseline/ModuleTestBaselineInitializer.java
 framework/package/boot/ModuleTestBaselineInitializer.java.tpl
 ```
 
-推荐 SQL 位置：
+推荐 baseline 资源位置：
 
 ```text
 src/test/resources/moduletest/baseline/
 src/test/resources/moduletest/sql/baseline/
 ```
 
-共享 SQL 和配置示例：
+共享 baseline 资源和配置示例：
 
 ```text
 templates/baseline/001-baseline-sample.sql.tpl
 templates/baseline/application-moduletest-baseline.properties.tpl
 ```
 
-推荐 marker 表：
+执行记录方式由项目适配层决定。
 
-```text
-moduletest_baseline_history
-```
-
-至少记录：
-
-1. `script_name`
-2. `checksum`
-3. `executed_at`
-4. `status`
+共享模板只负责发现 baseline 资源并交给项目 executor，不内置特定数据库方言、表结构或消息中间件。
 
 ## 4. 执行时机
 
@@ -75,9 +66,8 @@ baseline 初始化应发生在：
 ```text
 Spring Boot Test Context 启动
   -> 测试 profile 加载
-  -> DataSource 可用
-  -> baseline initializer 检查 marker 表或关键预置数据
-  -> 必要时执行 baseline SQL
+  -> baseline initializer 发现项目确认过的 baseline 资源
+  -> 项目 executor 执行或确认 baseline 初始化
   -> baseline 完成
   -> 执行 smoke suite
   -> 执行 scenario suite
@@ -121,16 +111,33 @@ AI 必须先扫描常见位置：
 用户确认需要但仓库未提供时：
 
 1. 暂停生成或执行依赖该 baseline 的 case。
-2. 要求用户提供 SQL 脚本路径或初始化方式。
+2. 要求用户提供 baseline 资源路径或初始化方式。
 3. 禁止 AI 凭空编造系统级预置数据。
 
 ## 6. 执行安全
 
 1. 生产库禁止自动执行 baseline SQL。
 2. 预发、联调、共享库默认不执行；必须用户明确确认，且 SQL 幂等、作用域可控。
-3. 专用测试库或测试 schema 可以自动执行，但必须记录脚本、checksum 和执行结果。
+3. 专用测试环境可以自动执行，但必须由项目适配层记录资源、校验信息和执行结果。
 4. 执行前必须确认清理语句不会误删真实业务数据。
-5. 涉及 Redis、Kafka、MQ、Nacos、etcd 等非关系型基线时，必须使用独立 namespace、DB、topic、group 或 key prefix。
+5. 涉及非关系型基线时，必须使用独立 namespace、DB、topic、group 或 key prefix。
+
+## 6.1 幂等与目标环境校验
+
+baseline 资源必须支持重复执行。首次生成或修改 baseline 时，AI 必须按目标数据库方言选择可验证的幂等策略：
+
+1. 可使用方言支持的 upsert、merge、replace、insert-ignore 等机制。
+2. 可使用测试专用 ID / code 前缀做小范围 cleanup 后重新 insert。
+3. 可使用事务内先锁定或查询再写入，但必须覆盖所有唯一约束冲突路径。
+4. 不得生成“看似幂等但只覆盖部分唯一键”的 SQL。
+
+执行前至少确认：
+
+1. 当前连接的是用户确认的测试库、测试 schema 或测试 namespace。
+2. baseline SQL 中未显式写入生产 schema。
+3. SQL 使用的主键、唯一键和业务 code 不会与真实业务数据冲突。
+4. 重跑同一 baseline 不会因为已存在数据失败，也不会把不属于模块测试的数据覆盖成测试值。
+5. 如果无法确认表约束或目标 schema，必须把 baseline 标为待人工确认，不得静默生成强写入脚本。
 
 ## 7. 与 Fixture 的关系
 

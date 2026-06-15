@@ -67,6 +67,16 @@ doc/temp/test-metadata/
 7. `dto-schema/`
 8. `metadata-review-report.md`
 
+`operation-catalog.json` 的 operation 条目必须尽量包含：
+
+1. `operationComplexity`
+2. `businessPrerequisites`
+3. `requiredFixtureActions`
+4. `minimumScenarioChain`
+5. `allowEmptyPrepare`
+
+对创建、启动、提交、审批、转账、归集、批次、任务、事件消费等会改变业务状态或依赖领域实体的入口，默认不得标记为 `simple-query`，也不得省略 `requiredFixtureActions` 后让 YAML 合法地空 `prepare`。确实允许空前置时，必须显式写 `allowEmptyPrepare=true` 并在 `metadata-review-report.md` 说明依据。
+
 ## 5. Case Catalog 要求
 
 `case-catalog.json` 是本技能新增核心产物。
@@ -88,6 +98,7 @@ doc/temp/test-metadata/
 13. `businessDomain`
 14. `businessFlow`
 15. `suite`
+16. `scenarioVariant`
 
 推导规则：
 

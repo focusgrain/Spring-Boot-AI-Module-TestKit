@@ -26,6 +26,7 @@ public class ModuleTestCaseFile {
         private String entryMethod;
         private String businessDomain;
         private String businessFlow;
+        private String scenarioVariant;
         private String primaryOperation;
         private List<String> coveredOperations = new ArrayList<String>();
         private List<String> tags = new ArrayList<String>();

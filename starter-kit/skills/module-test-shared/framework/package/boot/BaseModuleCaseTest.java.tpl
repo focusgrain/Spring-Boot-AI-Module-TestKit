@@ -184,7 +184,6 @@ public abstract class BaseModuleCaseTest extends ModuleTestLocalServerSupport {
                 : Paths.get(configuredRoot);
         Map<String, Object> extraEnvironment = new LinkedHashMap<String, Object>();
         extraEnvironment.put("activeProfiles", environment.getActiveProfiles());
-        extraEnvironment.put("springDatasourceUrl", environment.getProperty("spring.datasource.url"));
         extraEnvironment.put("serverPort", environment.getProperty("server.port"));
         Map<String, String> reportStructure = new LinkedHashMap<String, String>();
         reportStructure.put("runSummary", "runs/<runId>/run-summary.js");

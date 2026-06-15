@@ -1,0 +1,31 @@
+{
+  "typeName": "SampleOperationCreateDTO",
+  "source": "operation-catalog.json + SampleModuleCaseRegistry",
+  "status": "inferred",
+  "fields": [
+    {
+      "name": "requestId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "创建请求 ID",
+      "enumRef": null
+    },
+    {
+      "name": "flowId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "预处理操作生成的流程 ID",
+      "enumRef": null
+    },
+    {
+      "name": "referenceData",
+      "type": "object",
+      "required": false,
+      "nullable": true,
+      "description": "附加 metadata",
+      "enumRef": null
+    }
+  ]
+}

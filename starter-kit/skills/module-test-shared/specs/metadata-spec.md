@@ -83,7 +83,7 @@ src/test/resources/moduletest/metadata/case-catalog.json
 ```json
 {
   "version": "1.0.0",
-  "generatedAt": "2026-05-12T00:00:00+08:00",
+  "generatedAt": "${generatedAt}",
   "cases": []
 }
 ```
@@ -104,7 +104,8 @@ src/test/resources/moduletest/metadata/case-catalog.json
 12. `coveredOperations`
 13. `businessDomain`
 14. `businessFlow`
-15. `suite`
+15. `scenarioVariant`
+16. `suite`
 
 要求：
 
@@ -131,6 +132,26 @@ metadata 至少应能回溯：
 1. 无 metadata：按 YAML 和路径推导基础视图。
 2. 部分 metadata：增强 operation/action/dto 提示。
 3. 完整 metadata：启用 case catalog、接口视图、场景视图和更强结构校验。
+
+### 7.1 Operation Catalog 复杂业务校验
+
+`operation-catalog.json` 可以为复杂业务 operation 增加可选结构字段。缺少这些字段时，metadata 和 validator 必须保持兼容，不得让既有 catalog 失败。
+
+可选字段：
+
+1. `operationComplexity`：`simple-query | business-command | scenario-node | event-driver | scheduler-driver`。
+2. `businessPrerequisites`：数组，描述需要的业务起点。
+3. `requiredFixtureActions`：数组，列出生成 YAML 前应存在或使用的 fixture action。
+4. `minimumScenarioChain`：数组，描述复杂场景建议链路。
+5. `allowEmptyPrepare`：boolean，省略时默认只有 `simple-query` 可为空。
+
+当 catalog 标记某个 operation 的 `requiredFixtureActions` 非空，或 `operationComplexity` 为 `business-command` / `scenario-node` 且 `allowEmptyPrepare` 不是 `true` 时，YAML case 的 `prepare.actions` 不得为空。
+如果 `requiredFixtureActions` 非空，`prepare.actions` 应至少包含其中一个 action。
+
+该校验用于识别复杂业务 API 被退化生成为 `prepare.actions: []` 加单 API step，且业务前置数据被隐藏到 baseline 的情况。
+工具无法完整解析 YAML 时可以采用保守扫描，但不得破坏既有 caseId、operation、fixture action 和 JSON 基本校验。
+
+`module-test-metadata-create` 生成 operation catalog 时必须尽量为每个 operation 输出上述复杂业务字段。无法确认复杂度时，默认不得把会写业务状态的命令类入口标成 `simple-query`；应使用 `business-command` 或 `scenario-node` 并进入 review report。
 
 ## 8. Review Report
 

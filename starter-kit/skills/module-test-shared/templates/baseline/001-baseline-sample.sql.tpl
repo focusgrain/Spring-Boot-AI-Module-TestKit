@@ -1,23 +1,14 @@
--- Module-test baseline SQL sample.
+-- Module-test baseline resource sample.
 -- Copy this file to src/test/resources/moduletest/baseline/ and replace
 -- the sample rows with real system-level preset data confirmed by the user.
 --
--- Baseline SQL is for stable system data required before any suite/case runs.
+-- Baseline resources are for stable system data required before any suite/case runs.
 -- Do not put case-specific records here.
+--
+-- The concrete database dialect or initialization mechanism belongs to the target project.
+-- Replace the placeholder statements below with project-confirmed idempotent initialization.
 
--- Example: dictionary / workflow / system parameter preset.
--- Use idempotent SQL whenever possible.
-
--- insert into ${schema}.sys_dict(dict_code, dict_name, flag_del, create_time, update_time)
--- values ('MODULE_TEST_SAMPLE', 'module test sample', 0, now(), now())
--- on conflict (dict_code) do update
--- set dict_name = excluded.dict_name,
---     flag_del = 0,
---     update_time = now();
-
--- insert into ${schema}.sys_param(param_code, param_value, flag_del, create_time, update_time)
--- values ('MODULE_TEST_PARAM', 'sample-value', 0, now(), now())
--- on conflict (param_code) do update
--- set param_value = excluded.param_value,
---     flag_del = 0,
---     update_time = now();
+-- Example placeholder, not tied to a specific database dialect:
+-- DELETE FROM ${schema}.sample_baseline_config WHERE config_key = 'MODULE_TEST_SAMPLE';
+-- INSERT INTO ${schema}.sample_baseline_config(config_key, config_value)
+-- VALUES ('MODULE_TEST_SAMPLE', 'sample-value');

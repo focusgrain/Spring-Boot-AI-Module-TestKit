@@ -1,0 +1,47 @@
+{
+  "typeName": "SampleSignalEvent",
+  "source": "SampleModuleEventDriver",
+  "status": "inferred",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "事件 ID",
+      "enumRef": null
+    },
+    {
+      "name": "eventReference",
+      "type": "string",
+      "required": false,
+      "nullable": true,
+      "description": "样例信号参考号",
+      "enumRef": null
+    },
+    {
+      "name": "signalCode",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "样例信号码",
+      "enumRef": null
+    },
+    {
+      "name": "secondaryId",
+      "type": "integer",
+      "required": false,
+      "nullable": true,
+      "description": "示例辅助 ID",
+      "enumRef": null
+    },
+    {
+      "name": "typeCode",
+      "type": "integer",
+      "required": false,
+      "nullable": true,
+      "description": "示例类型码",
+      "enumRef": null
+    }
+  ]
+}

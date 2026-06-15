@@ -29,7 +29,6 @@
 
 - `${basePackage}`、`${projectName}`：生成期替换。
 - `${random.requestId:demo}`：YAML case 执行期变量，保留原样。
-- `${spring.datasource.url:}`：Spring 运行期配置占位符，保留原样。
 
 ## 新要求
 
@@ -39,3 +38,5 @@
 2. 报告输出目录约定
 3. `moduletest.report.root` 配置支持
 4. 项目级 `ModuleTestReportContributor` 扩展点
+
+Scenario YAML 模板只能作为 Scenario Implementation Contract 的落地骨架。生成器必须先从 `specs/case-organization-spec.md` 定义的 Prepare Contract、Step Contract 和 Final Assertion Contract 填充模板，不得直接保留占位符或把模板退化为单 operation smoke。

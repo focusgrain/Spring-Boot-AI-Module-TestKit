@@ -54,8 +54,6 @@ description: 面向任意 SpringBoot 项目，分析模块测试接入边界和�
 1. `specs/case-organization-spec.md`
 2. `specs/yaml-case-spec.md`
 3. `specs/operation-spec.md`
-4. `specs/case-authoring-guide.md`
-5. `specs/generation-checklist.md`
 
 增量矩阵字段和取值以 `specs/case-organization-spec.md` 的“增量矩阵字段”为准，本技能只负责判定并写入矩阵。
 
@@ -72,6 +70,9 @@ description: 面向任意 SpringBoot 项目，分析模块测试接入边界和�
 7. 已有测试代码和测试资源。
 8. migration、Flyway、Liquibase、初始化 SQL、部署初始化脚本。
 9. 数据库关键表和配置。
+10. 多模块项目中与启动模块相邻的 client/api、app/controller、service/impl、mapper、doc、test、resources 等 sibling 模块；不得只分析启动模块后判定缺少业务入口或业务 Oracle。
+
+即使用户只给出很短的需求，也必须按上述输入范围主动补足分析上下文。不能因为用户没有在 prompt 中点名 sibling 模块、接口文档、Mapper、已有测试或配置，就把入口识别、业务 Oracle、fixture、stub、driver 和 DB 断言目标全部标成无法分析。
 
 增量模式优先读取：
 
@@ -143,11 +144,12 @@ doc/temp/test-analysis/
 
 1. 目标模块和测试目标。
 2. 顶层入口类型概览。
-3. 首批落地策略：1 条 P0 API smoke + 1 条 P0 长链路 scenario。
-4. 预计测试代码结构。
-5. 预计 case 目录结构。
-6. 关键风险。
-7. 后续技能消费方式。
+3. 任务识别结论：`taskMode`、目标启动模块、已有 moduletest 资产、当前阶段边界、是否允许生成真实业务 case、必须读取的 sibling 范围、最小执行命令线索。
+4. 首批落地策略：识别候选 P0 API smoke、P0 长链路 scenario 和基础验证用例；默认 quickstart 目标是 1 条真实业务基础用例。业务 Oracle 或环境未确认时，先输出候选真实业务接线、候选断言和人工确认项；只有用户明确只允许通用自检，或本地证据无法支撑任何真实业务入口接线时，才以基础验证用例验证通用测试基座。
+5. 预计测试代码结构。
+6. 预计 case 目录结构。
+7. 关键风险。
+8. 后续技能消费方式。
 
 ### 6.2 `01-顶层入口矩阵.md`
 
@@ -168,6 +170,7 @@ doc/temp/test-analysis/
 
 1. `mockCreateAction` 必须明确指出该入口后续应如何落到测试基座。
 2. 若入口不能直接自动接线，必须写明 `manual-confirm` 原因，避免 `mock-create` 二次猜测。
+3. 对已确认为正式被测入口的候选 P0 目标，不得只写 `manual-confirm`；必须同时给出 operation registry 目标、需要的 fixture/stub/driver/baseline、DTO/request 线索和最小断言目标。仍需人工确认的内容写在待确认项中。
 
 ### 6.3 `02-场景组织矩阵.md`
 
@@ -191,7 +194,9 @@ doc/temp/test-analysis/
 16. `expectedOutcome`：预期业务结果。
 17. `riskPoint`：为什么要测，风险点在哪里。
 18. 关键断言。
-19. 增量字段：`reviewNotes`、`是否实现`、`实现来源`、`gapType`、`建议批次`。
+19. 源码证据链 `sourceEvidence`：`entry=...; dto=...; branch=...; db=...; oracle=...`。
+20. 契约状态 `contractStatus`：`ready / blocked / manual-confirm`。
+21. 增量字段：`reviewNotes`、`是否实现`、`实现来源`、`gapType`、`建议批次`。
 
 Scenario 以业务流为主维度，不按单个接口、用例变体、断言目标或异常原因拆目录。
 
@@ -209,6 +214,9 @@ Scenario 以业务流为主维度，不按单个接口、用例变体、断言�
 10. `businessFlow` 必须表示稳定业务能力或主流程；不得包含 `success/failure/edge`、幂等、重复提交、非法状态、权限失败、具体数据类型、状态枚举、异常原因或断言目标等变体语义。
 11. 同一业务能力下的正常、失败、边界、幂等、重复提交、不同输入类型、外部依赖失败等差异，必须归入同一 `businessFlow`，通过 `caseNature`、`scenarioVariant`、case 文件名、title、tags 和断言区分。
 12. 只有业务目标、参与角色、主流程阶段、状态机路径、核心数据生命周期或最终业务终态明显不同，才允许拆成新的 `businessFlow`。
+13. 首批候选 Scenario 必须把“测试基座如何接线”写清楚：需要注册哪些 operation、哪些 fixture action、哪些 stub/fake、哪些事件或任务 driver、哪些 baseline 或环境配置、哪些 DB 表/字段作为断言目标。不能只写业务标题和 manual-confirm。
+14. 首批或 P0 Scenario 必须输出 `specs/case-organization-spec.md` 定义的结构化 Scenario Implementation Contract，包括 Registry Coverage、Prepare Contract、Step Contract 和 Final Assertion Contract。
+15. 如果无法写出上述契约，说明当前还不是可生成状态；应进入 `04-依赖、基线与生成前确认项.md`，不得把该场景交给 `module-test-create`。
 
 ### 6.4 `03-API用例组织矩阵.md`
 
@@ -243,6 +251,9 @@ API 用例以接口类和方法为主维度。
 5. 若 `ruleUnderTest` 或 `expectedResult` 只能靠推测得出，必须标记 `manual-confirm` 或补充待确认项，不得交给 `module-test-create` 直接生成。
 6. `expectedResult` 必须标明业务 Oracle 来源；不得仅因源码当前返回某个结果，就把该结果写成业务正确预期。
 7. 若 AI 只能基于经验判断业务合理性，必须把判断写入 `reviewNotes` 并标记 `manual-confirm`，不能静默决定断言。
+8. 首批候选 API smoke 必须给出 operation registry 目标、DTO/request 样例来源、fixture/stub 需求、响应断言和必要 DB 断言目标。不能只列出接口名后交给 `mock-create` 二次猜测。
+9. 对创建、启动、提交、审批、转账、归集、批次、任务等会依赖业务前置实体的 API smoke，必须把“合法业务起点”写清楚：哪些是系统 baseline，哪些必须由 fixture action 在 YAML `prepare.actions[]` 中准备，哪些由被测 step 产生。API case 不等于无前置；如果缺少 fixture 方案，不得标记为可直接生成。
+10. 如果某个 API smoke 的前置数据包括钱包、账户、订单、批次、地址、余额、策略、能力开关、归属关系等业务实体，这些数据默认属于业务 fixture 或场景共享前置，不得写成系统 baseline，除非它们确实是所有 case 共用的稳定系统预置数据。
 
 ### 6.5 `04-依赖、基线与生成前确认项.md`
 
@@ -264,6 +275,9 @@ API 用例以接口类和方法为主维度。
 2. 若无法直接落地，必须标记 `manual-confirm` 并给出原因。
 3. 对阻塞真实场景生成的缺口，必须明确后续动作：补 operation、补 fixture、补 stub、补 driver、补 assertion、补 baseline 或人工确认。
 4. 缺少上述能力时，不得建议用降级场景、弱断言、内部 service/repository 调用或 Plan B 代替真实测试路径。
+5. 对首批真实业务目标，`04` 必须形成 mock-create 可消费的最小接线清单：operationId、目标入口、fixture action、stub/fake、driver、baseline、环境配置、断言能力和仍需人工确认的问题。
+6. 对复杂业务目标，必须给出 `prepare.actions[]` 设计草案：actionId、输入参数、saveAs 返回变量、后续 request/断言如何引用。不能只把业务前置写进 baseline SQL 后让 YAML `prepare` 为空。
+7. baseline 只承载系统运行必需的稳定预置数据；case 专属或场景专属的合法业务起点必须进入 fixture action。若分析产物把业务实体前置放入 baseline，应标记为待修正，不得交给 `module-test-create` 直接生成。
 
 ### 6.6 可生成性判定
 
@@ -275,8 +289,12 @@ API 用例以接口类和方法为主维度。
 4. operation、fixture、stub、driver、assertion 能力已存在，或在 `04` 中给出明确补齐动作。
 5. 必须断言和不应额外断言的范围清楚。
 6. 业务 Oracle 来源清楚；若源码现状与业务预期冲突，已明确按业务预期生成、登记业务 Bug 风险，或进入 `manual-confirm`。
+7. 若目标 case 依赖业务前置实体，已明确至少一个 fixture action 可准备合法起点，并明确 YAML `prepare.actions[]` 需要引用该 action；否则只能进入能力补齐项。
+8. P0 Scenario 的结构化 `scenarioContract.status=ready`，且 `sourceEvidence` 覆盖入口、DTO、业务分支、DB 落点和 Oracle 来源。
 
 不满足任一条件时，只能输出为生成前确认项或能力补齐项，不得标记为可直接生成 YAML。
+
+若条目暂不可直接生成 YAML，但已经识别真实顶层入口，仍必须保留为“候选真实业务目标”，并补齐 operation / fixture / stub / driver / baseline 的候选接线动作和人工确认问题。不得直接用通用自检覆盖这些候选目标。
 
 ## 7. 缺口判定标准
 
@@ -319,6 +337,7 @@ API 用例以接口类和方法为主维度。
 11. 每条首批待生成 case 是否具备源码证据链、真实业务起点、关键数据落点和最终业务终态。
 12. 是否明确区分 baseline、fixture、prepare、step，且没有让 prepare 替代正式业务动作。
 13. 是否为关键断言标明业务 Oracle 来源，且没有把源码现状直接等同于业务正确性。
+14. 若已识别真实业务入口，是否至少形成 1 个可供人工确认的真实业务基础用例接线方案，而不是只输出通用自检。
 
 增量模式输出前至少确认：
 

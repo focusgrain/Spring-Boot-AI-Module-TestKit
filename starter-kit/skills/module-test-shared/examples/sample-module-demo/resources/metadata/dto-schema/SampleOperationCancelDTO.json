@@ -1,0 +1,23 @@
+{
+  "typeName": "SampleOperationCancelDTO",
+  "source": "resources/cases/scenario/sample-flow/cancel-sample-operation/success/*.yaml",
+  "status": "inferred",
+  "fields": [
+    {
+      "name": "requestId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "取消请求 ID",
+      "enumRef": null
+    },
+    {
+      "name": "flowId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "预处理操作生成的流程 ID",
+      "enumRef": null
+    }
+  ]
+}

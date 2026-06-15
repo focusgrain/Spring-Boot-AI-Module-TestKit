@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   --bg: #f6f7fb;
   --panel: #ffffff;
   --panel-soft: #f4f6fa;
@@ -540,14 +540,26 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shado
 .metric-card { border: 1px solid rgba(216,222,214,0.9); border-radius: 8px; background: rgba(255,255,255,0.84); padding: 12px; display: grid; gap: 4px; }
 .metric-label { color: var(--muted); font-size: 12px; font-weight: 700; }
 .metric-value { font-size: 18px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
+.report-boundary-note {
+  border: 1px solid #b9dfc4; border-radius: 8px; background: #f4fbf6; color: #245b3a;
+  padding: 10px 12px; font-size: 12px; line-height: 1.55;
+}
 .report-row {
   display: grid; grid-template-columns: minmax(260px, 1.4fr) minmax(170px, 0.8fr) minmax(200px, 1fr) 140px;
   gap: 12px; align-items: center; border: 1px solid rgba(216,222,214,0.9); border-radius: 8px;
   background: rgba(255,255,255,0.84); padding: 12px;
 }
+.report-row.latest-run { border-color: #98d1ab; background: #f8fdf9; }
 .report-row-main { display: grid; gap: 4px; min-width: 0; }
 .report-title { font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
 .report-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; }
+.run-scope-badge {
+  display: inline-flex; align-items: center; margin-right: 4px; padding: 3px 7px; border-radius: 999px;
+  border: 1px solid var(--line); background: #fff; color: var(--muted); font-size: 10px; font-weight: 900;
+  vertical-align: middle;
+}
+.run-scope-badge.latest { background: #ebf8ef; color: #22613e; border-color: #98d1ab; }
+.run-scope-badge.history { background: #f5f7fb; color: var(--muted); }
 .metadata-sidebar { gap: 10px; }
 .metadata-search { width: 100%; border-radius: 8px; }
 .metadata-accordion { border: 1px solid rgba(216,222,214,0.9); border-radius: 8px; overflow: hidden; background: rgba(255,255,255,0.82); }

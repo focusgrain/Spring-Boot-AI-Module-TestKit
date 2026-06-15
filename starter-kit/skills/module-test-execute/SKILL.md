@@ -29,7 +29,6 @@ description: 面向任意 SpringBoot 项目，按固定节奏或增量维护范�
 1. `specs/case-organization-spec.md`
 2. `specs/reporting-spec.md`
 3. `specs/assertion-spec.md`
-4. `examples/reference-usage.md`
 
 执行反馈中的矩阵字段名称和取值以 `specs/case-organization-spec.md` 为准；本技能只建议，不直接改矩阵。
 业务 Bug 台账路径、字段、状态和禁止登记范围以 `specs/reporting-spec.md` 为准。
@@ -54,6 +53,24 @@ description: 面向任意 SpringBoot 项目，按固定节奏或增量维护范�
 
 维护执行模式不改变 runner 协议，只改变选择 case 的范围和输出总结口径。
 
+## 3.1 命令执行规则
+
+执行命令必须以目标项目实际构建方式为准。生成或运行命令前先确认当前 shell、工作目录、父子模块关系和 Maven/Gradle profile。
+
+Maven 多模块项目中，如果使用 `-pl <target-module> -am` 并同时用 `-Dtest=<TestClass>` 定向执行，必须处理上游模块没有该测试类的问题：
+
+1. 优先使用目标模块可执行的最小命令。
+2. 需要 `-am` 构建依赖模块时，添加 `-Dsurefire.failIfNoSpecifiedTests=false`，避免上游模块因没有指定测试类失败。
+3. 在 PowerShell 中，包含点号、等号或通配符的 `-D...` 参数应整体加引号，例如 `'-Dtest=com.example.moduletest.suite.ApiSmokeSuiteTest'`。
+4. 不同 shell 的转义方式不同，不能把某个 shell 的命令原样当作通用命令。
+
+每次真实执行都必须保留可追溯日志：
+
+1. 控制台输出可以摘要，但必须记录完整命令。
+2. 长命令或重跑命令应把完整日志保存到 `doc/temp/test-reports/manual-run-logs/` 或项目约定的临时报告目录。
+3. 执行超时时，记录已运行时长、当前阶段和最后可见日志，不得直接推断测试通过或失败类型。
+4. 执行失败后先读取 surefire/gradle 原始报告和结构化 report，再分类失败原因。
+
 ## 4. 结构校验
 
 执行前至少校验：
@@ -65,6 +82,10 @@ description: 面向任意 SpringBoot 项目，按固定节奏或增量维护范�
 5. operation 是否已注册。
 6. fixture action 是否已注册。
 7. 若存在 `case-catalog.json`，则校验其与 YAML 的 `caseId`、`filePath` 是否一致；若不存在，只记录 metadata 缺失，不阻塞执行。
+8. 当前 suite 的扫描范围是否只包含本轮要执行且已经完成接线的 case；首次 quickstart 不得让未确认、未注册或历史残留 case 混入最小执行范围。
+9. P0 Scenario 是否存在 Scenario Implementation Contract，且 YAML 的 prepare、steps、step assertions 和 finalAssert 覆盖契约中的 required 项。
+
+如 `starter-kit/tools/validate.*` 可用，应先运行 validator 辅助完成上述结构校验；不可用时按本节逐项人工检查。
 
 结构校验失败时，优先修结构，不直接进入业务失败分析。
 
@@ -127,14 +148,15 @@ Markdown 只能做总结，不能替代真实执行报告。
 6. 每个失败 case 的失败阶段和分类。
 7. 需要修复的文件或配置。
 8. 工作台是否能加载最新报告。
-9. 哪些失败属于 case / fixture / assertion 问题。
-10. 哪些失败说明业务代码问题。
-11. 哪些失败提示应回到 `module-test-analyze` 补场景或补断言。
-12. 建议更新的矩阵项，例如 `是否实现=部分实现`、`gapType=missing-assertion`、`gapType=stale-case`。
-13. 本次新增业务 Bug 数。
-14. 本次更新业务 Bug 数。
-15. 未登记为业务 Bug 的失败及原因。
-16. 业务 Bug 台账文件路径。
+9. Scenario 失败是否违反 Scenario Implementation Contract。
+10. 哪些失败属于 case / fixture / assertion 问题。
+11. 哪些失败说明业务代码问题。
+12. 哪些失败提示应回到 `module-test-analyze` 补场景或补断言。
+13. 建议更新的矩阵项，例如 `是否实现=部分实现`、`gapType=missing-assertion`、`gapType=stale-case`。
+14. 本次新增业务 Bug 数。
+15. 本次更新业务 Bug 数。
+16. 未登记为业务 Bug 的失败及原因。
+17. 业务 Bug 台账文件路径。
 
 ## 9. 禁止事项
 

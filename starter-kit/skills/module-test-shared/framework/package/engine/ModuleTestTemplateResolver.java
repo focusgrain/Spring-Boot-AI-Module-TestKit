@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -81,14 +82,14 @@ public class ModuleTestTemplateResolver {
             String prefix = expression.substring("random.requestId:".length());
             return prefix + "_" + UUID.randomUUID().toString().replace("-", "");
         }
-        if (expression.startsWith("random.address:")) {
-            String seed = expression.substring("random.address:".length()) + UUID.randomUUID().toString().replace("-", "");
-            StringBuilder builder = new StringBuilder("0x");
-            while (builder.length() < 42) {
-                builder.append(Integer.toHexString(seed.hashCode()).replace("-", "a"));
+        if (expression.startsWith("random.reference:")) {
+            String seed = expression.substring("random.reference:".length()) + UUID.randomUUID().toString().replace("-", "");
+            StringBuilder builder = new StringBuilder("REF-");
+            while (builder.length() < 36) {
+                builder.append(Integer.toHexString(seed.hashCode()).replace("-", "R"));
                 seed = seed + builder.length();
             }
-            return builder.substring(0, 42).toLowerCase();
+            return builder.substring(0, 36).toUpperCase(Locale.ROOT);
         }
         return ModuleTestPathSupport.readValue(runtime.getVariables(), expression, runtime.getObjectMapper());
     }

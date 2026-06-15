@@ -7,29 +7,68 @@ cases:
     caseNature: success
     businessDomain: "${businessDomain}"
     businessFlow: "${businessFlow}"
+    scenarioVariant: "${scenarioVariant}"
     primaryOperation: "${primaryOperationId}"
     coveredOperations:
+      - "${firstStepOperationId}"
       - "${primaryOperationId}"
     tags:
       - scenario
       - p0
     prepare:
-      actions: []
+      actions:
+        - action: "${requiredFixtureActionId}"
+          saveAs: "${fixtureSaveAs}"
+          args: {}
     steps:
-      - stepId: step1
+      - stepId: "${firstStepId}"
+        operation: "${firstStepOperationId}"
+        args: {}
+        request:
+          dtoType: "${firstStepRequestDtoType}"
+          body:
+            "${businessKeyField}": "${fixtureBusinessKeyRef}"
+        capture:
+          - from: "${firstStepCapturePath}"
+            as: "${scenarioCorrelationId}"
+        assertions:
+          response:
+            - path: code
+              equals: "0"
+          db:
+            - table: "${firstStepBusinessTable}"
+              where: "${firstStepBusinessWhereClause}"
+              count: 1
+              checks:
+                - column: "${firstStepStatusColumn}"
+                  equals: "${expectedFirstStepStatus}"
+      - stepId: "${primaryStepId}"
         operation: "${primaryOperationId}"
         args: {}
         request:
           dtoType: "${stepRequestDtoType}"
-          body: {}
+          body:
+            "${correlationRequestField}": "${scenarioCorrelationRef}"
         capture: []
         assertions:
           response:
             - path: code
               equals: "0"
-          db: []
+          db:
+            - table: "${stepBusinessTable}"
+              where: "${stepBusinessWhereClause}"
+              count: 1
+              checks:
+                - column: "${stepStatusColumn}"
+                  equals: "${expectedStepStatus}"
     finalAssert:
       response:
         - path: code
           equals: "0"
-      db: []
+      db:
+        - table: "${businessTable}"
+          where: "${scenarioCorrelationWhereClause}"
+          count: 1
+          checks:
+            - column: "${businessStatusColumn}"
+              equals: "${expectedFinalBusinessStatus}"

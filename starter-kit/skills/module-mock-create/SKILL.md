@@ -42,11 +42,16 @@ description: 面向任意 SpringBoot 项目，基于分析矩阵生成或增量�
 3. `doc/temp/test-analysis/03-API用例组织矩阵.md`
 4. `doc/temp/test-analysis/04-依赖、基线与生成前确认项.md`
 
+首次接入时，如果 `01` 已识别真实顶层入口，必须优先消费首批 P0 API smoke / P0 Scenario 对应的接线目标，生成最小真实业务测试基座。不得在真实入口已识别的情况下只生成通用自检 registry。
+
+如果 `01` 只有入口名、`manual-confirm` 或泛泛描述，缺少 operation、fixture、stub、driver、baseline、DB 断言目标和 suite/report 接线目标，应退回 `module-test-analyze` 补齐 sibling 扫描证据和接线方案，不得自行生成通用自检 registry 来绕过分析缺口。
+
 增量补充时重点读取：
 
 1. `01-顶层入口矩阵.md` 中新增或待补的 operation。
 2. `04-依赖、基线与生成前确认项.md` 中新增或待补的 fixture、stub、driver、baseline。
-3. 现有 registry / fixture / driver / stub 实现，避免重复注册或覆盖无关代码。
+3. P0 Scenario 的 Scenario Implementation Contract 中的 Registry Coverage。
+4. 现有 registry / fixture / driver / stub 实现，避免重复注册或覆盖无关代码。
 
 ## 4. 产物结构
 
@@ -94,6 +99,19 @@ operation 注册必须：
 2. 使用稳定 operationId。
 3. 保留足够信息供 metadata 反向生成 operation-catalog。
 4. 不直接指向内部 AppService / DomainService / Repository。
+5. 对复杂业务入口保留足够线索供 metadata 生成 `operationComplexity`、`businessPrerequisites`、`requiredFixtureActions`、`minimumScenarioChain` 和 `allowEmptyPrepare`。
+
+首次 quickstart 的最小真实业务接线必须至少覆盖 1 个已确认真实业务目标：
+
+1. 为目标 API 或 Scenario 注册对应 operation。
+2. 为合法业务起点注册必要 fixture action。
+3. 为外部依赖提供 stub/fake 或写明真实环境接入方式。
+4. 为事件、任务或异步入口提供 driver，或在无法自动接线时写明阻塞证据。
+5. 为目标 suite、report 和 workbench 保持可执行、可报告、可浏览。
+
+通用自检 operation 只能验证通用 runner、YAML 装载和 report；它不能替代上述真实业务接线，也不能作为首次 quickstart 的业务基座达标结论。
+
+对 P0 Scenario，必须以 Scenario Implementation Contract 的 Registry Coverage 为接线清单；不能只凭接口名临时生成 registry，也不能漏掉 fixture action、stub、driver 或断言能力。
 
 增量注册必须：
 
@@ -107,6 +125,9 @@ fixture action 注册必须：
 1. 只承担前置准备。
 2. 不替代正式业务 step。
 3. 明确返回值，便于 `saveAs` 后续引用。
+4. 覆盖分析矩阵中当前目标 case 所需的合法业务起点，例如钱包、账户、订单、批次、地址、余额、策略、能力、归属关系等项目内业务实体。
+5. 对复杂业务 API smoke，必须至少生成或复用一个项目级 fixture action，让 YAML `prepare.actions[]` 能显式准备业务前置并通过 `saveAs` 输出后续 request/断言变量。不得把这些 case 专属业务实体全部写入 baseline 后让 YAML `prepare` 为空。
+6. fixture action 可以调用项目仓储、SQL、测试数据构造器或受控 helper 准备合法起点，但不得调用被测顶层 operation 来替代正式业务 step。
 
 ## 7. Suite 规则
 
@@ -146,6 +167,12 @@ baseline 初始化必须：
 3. 可审计。
 4. 与业务 case 解耦。
 
+业务 case 专属前置不得进入 baseline：
+
+1. 为单个 case 准备的钱包、账户、订单、批次、地址、余额、归属关系、策略快照等，应由 fixture action 准备。
+2. baseline SQL 不得为了让某条 API smoke 跑通而直接插入业务起点并隐藏在 YAML 之外。
+3. 如果现有分析矩阵把业务前置实体列在 baseline 中，应先回到 `module-test-analyze` 或在本技能中修正为 fixture action，再生成 YAML。
+
 ## 10. 禁止事项
 
 1. 禁止省略结构化报告能力。
@@ -154,3 +181,4 @@ baseline 初始化必须：
 4. 禁止把项目特有诊断字段写进共享 report model 顶层。
 5. 禁止生成只支持单个大 YAML 文件的 suite。
 6. 禁止在增量补充时重建或覆盖已有 registry / fixture / driver / stub 的无关实现。
+7. 禁止把复杂业务 API smoke 降级成“空 prepare + 单 API step + baseline 塞满业务数据”的表层用例。

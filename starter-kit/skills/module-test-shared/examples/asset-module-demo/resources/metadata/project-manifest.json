@@ -1,9 +1,0 @@
-{
-  "projectName": "asset-module-demo",
-  "metadataVersion": "1.0.0",
-  "caseRoot": "resources/cases",
-  "metadataRoot": "resources/metadata",
-  "defaultCaseFormat": "yaml",
-  "uiMode": "optional-enhancement",
-  "generatedAt": "2026-04-22T00:00:00+08:00"
-}

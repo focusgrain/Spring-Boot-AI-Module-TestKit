@@ -26,10 +26,9 @@ description: 面向任意 SpringBoot 项目，基于分析矩阵和测试适配�
 
 1. `specs/case-organization-spec.md`
 2. `specs/yaml-case-spec.md`
-3. `specs/case-authoring-guide.md`
-4. `specs/registry-spec.md`
-5. `templates/api-case.yaml`
-6. `templates/scenario-case.yaml`
+3. `specs/registry-spec.md`
+4. `templates/api-case.yaml`
+5. `templates/scenario-case.yaml`
 
 矩阵增量字段取值以 `specs/case-organization-spec.md` 为准；本技能只消费这些字段，不重新判定缺口。
 
@@ -48,6 +47,8 @@ description: 面向任意 SpringBoot 项目，基于分析矩阵和测试适配�
 增量生成时读取 `specs/case-organization-spec.md` 定义的矩阵增量字段。
 
 生成 YAML 前必须回读目标 case 涉及的入口、DTO、核心业务代码、状态/金额/事件/数据库落点，以及现有 operation、fixture、stub、driver 和 assertion 能力。
+
+生成 P0 Scenario 前还必须读取对应结构化 Scenario Implementation Contract。若缺少契约、`status` 不是 `ready`，或契约中 required operation/action/stub/driver/assertion 尚未实现，不得生成最终 YAML；应先回到 `module-test-analyze` 或 `module-mock-create`。
 
 ## 4. 目录生成规则
 
@@ -74,13 +75,21 @@ src/test/resources/moduletest/cases/scenario/<businessDomain>/<businessFlow>/<ca
 
 ## 5. 首批生成策略
 
-新项目首批只生成：
+新项目首批生成按人工确认程度分级：
 
-1. 一条 P0 API smoke。
-2. 一条 P0 长链路 Scenario。
-3. 支撑它们运行的最小 fixture/stub/registry。
+1. 默认 quickstart 目标是 1 条真实业务基础用例，优先生成已人工确认的 P0 API smoke；若首批目标是长链路，则生成 1 条 P0 Scenario。项目复杂度允许时可以同时生成 1 条 API smoke 和 1 条 Scenario。
+2. 业务 Oracle、baseline、fixture、stub、driver 和执行环境未确认时，不生成强断言业务 YAML；必须回到分析矩阵或 `04-依赖、基线与生成前确认项.md` 补齐候选接线方案和人工确认项。
+3. 只有用户明确只允许通用自检，或本地证据无法支撑任何真实业务入口接线时，才生成 1 条基础验证用例，用于验证 runner、registry、suite、YAML 装载、基础断言和 report。该用例不能作为真实业务接入达标结论。
+4. 只生成支撑当前已确认目标运行的最小 fixture/stub/registry。
 
 首批跑通前，不铺开大量 P1/P2 或边界用例。
+
+首批 API smoke 的完整性要求：
+
+1. API case 可以是单个被测 operation，但不代表 `prepare.actions[]` 可以为空。
+2. 只要分析矩阵或源码显示该 API 依赖业务前置实体，YAML 必须通过 fixture action 在 `prepare.actions[]` 中显式准备合法业务起点，并通过 `saveAs` 变量供 request、capture 和 assertions 引用。
+3. baseline 只能提供系统级稳定预置数据；不得把 case 专属的钱包、账户、订单、批次、地址、余额、策略、能力或归属关系写入 baseline 来隐藏前置准备。
+4. 如果当前缺少 fixture action，先回到 `module-mock-create` 补齐；不得生成“空 prepare + 单 API step”的表层业务用例。
 
 ## 6. 增量生成策略
 
@@ -120,22 +129,27 @@ src/test/resources/moduletest/cases/scenario/<businessDomain>/<businessFlow>/<ca
 9. 当源码现状与明确业务预期冲突时，必须按明确业务预期编写断言；执行失败时归类为业务代码 Bug 风险，不得为了通过而改按源码现状断言。
 10. 当业务预期没有明确来源、只能由 AI 根据经验判断时，不得静默裁决；必须标记 `manual-confirm` 或回到 `module-test-analyze` 补齐依据。
 11. 仅用于记录历史兼容行为或现状保护的 case，必须在 title/tags/reviewNotes 中显式标识为 `characterization`，不得伪装成业务正确性测试。
+12. 对创建、启动、提交、审批、转账、归集、批次、任务等复杂 API，必须检查 YAML 是否体现完整业务起点准备。若 `prepare.actions[]` 为空，但 case 又依赖业务实体前置，应判定为 `部分实现` 或生成失败，而不是执行通过。
+13. 复杂 API smoke 的“跑通”不能只看接口返回成功；必须能从 YAML 中看见前置准备、被测动作、变量捕获和关键业务断言的闭环。
+14. P0 Scenario 必须逐项覆盖 Scenario Implementation Contract：`prepare.actions[]` 对应 Prepare Contract，`steps[]` 对应 Step Contract，step/final 断言对应 Step Contract 和 Final Assertion Contract，operation/action/stub/driver 对应 Registry Coverage。
+15. 若 YAML 与契约不一致，优先修正 YAML 或补齐 registry，不得修改契约来迁就弱用例。
 
 缺少 fixture、stub、driver、operation 或 assertion 能力时，先调用对应技能补齐：
 
 1. 缺 operation / fixture / stub / driver / baseline 接线：使用 `module-mock-create`。
 2. 缺矩阵缺口或场景判断：回到 `module-test-analyze`。
 3. 缺 metadata/catalog 约束：使用 `module-test-metadata-create`。
-4. 能力未补齐前，不生成假可执行 YAML。
+4. 能力未补齐前，不生成假可执行 YAML；如果当前目标是首次 quickstart 的真实业务基础用例，不能改用通用自检规避真实业务接线缺口。
 
 生成后必须形成执行闭环：
 
 1. 新建或修改 YAML 后，运行 `module-test-metadata-create` 或等效流程刷新 metadata/catalog。
-2. 至少执行目标 case 或最小相关 suite；无法执行时说明阻塞原因和缺失能力。
-3. 执行失败必须区分业务代码 Bug、测试资产缺陷、baseline/fixture/stub 问题和环境问题。
-4. 通过后提示回写矩阵 `是否实现=是`；断言补齐类 case 需要同时说明已补的必须断言。
-5. 不得把“YAML 已生成”当作用例完成标准；完成标准是 YAML 可被 metadata 识别，并经过目标执行验证或明确记录阻塞项。
-6. 若测试通过但断言依据仅来自源码现状，不能标记为业务正确性已验证；必须改为 `characterization` 或补充业务 Oracle 后重新判断。
+2. 如 `starter-kit/tools/validate.*` 可用，运行 validator 检查 YAML 结构、caseId、operation/action 注册和 metadata 引用；不可用时执行同等人工检查。
+3. 至少执行目标 case 或最小相关 suite；无法执行时说明阻塞原因和缺失能力。
+4. 执行失败必须区分业务代码 Bug、测试资产缺陷、baseline/fixture/stub 问题和环境问题。
+5. 通过后提示回写矩阵 `是否实现=是`；断言补齐类 case 需要同时说明已补的必须断言。
+6. 不得把“YAML 已生成”当作用例完成标准；完成标准是 YAML 可被 metadata 识别，并经过目标执行验证或明确记录阻塞项。
+7. 若测试通过但断言依据仅来自源码现状，不能标记为业务正确性已验证；必须改为 `characterization` 或补充业务 Oracle 后重新判断。
 
 ## 8. API case 要求
 
@@ -184,10 +198,18 @@ suite 必须支持多个 YAML 文件。
 1. 直接按目录装载，例如 `loadDynamicTestsFromDirectory("moduletest/cases/api")`。
 2. 目录装载应成为新项目默认策略，避免 AI 继续回退到手工维护平铺文件清单。
 
+首次 quickstart 或本轮只确认少量目标 case 时，suite 范围必须与当前已确认目标一致：
+
+1. 若目标目录下已经存在历史 case、样例 case、未确认 case 或未注册 operation/action 的 case，不得用全目录扫描把它们一起纳入首批执行。
+2. 首批最小 smoke suite 可以使用文件列表，只指向本轮生成并已完成 registry/fixture/baseline 接线的 1 到 2 个 YAML。
+3. 只有当目录内所有 YAML 的 operation、fixture action、driver 和 baseline 均已注册并通过结构校验时，才能使用全目录扫描。
+4. 发现 suite 扫描范围大于本轮确认范围时，应先收窄 suite 或补齐被扫描 case 的接线能力，不得把未注册历史 case 的失败归类为当前业务用例失败。
+
 仅在以下情况下退回文件列表：
 
 1. 项目 runner 尚未实现目录扫描。
 2. 需要临时控制非常小的一组样板 case。
+3. 首次接入阶段只验证本轮确认的最小真实业务用例，且目标目录下存在其他未确认或未接线 case。
 
 退回文件列表时，才使用 `List<String> CASE_FILES` 并调用 `loadDynamicTests(CASE_FILES)`。
 
@@ -229,23 +251,15 @@ manifest 不再手工列出所有标准 YAML 和 metadata 文件。标准文件�
 
 ## 12. 自检
 
-输出前至少确认：
+输出前按下面 10 项做最终门禁，细节以共享 `specs/` 为准：
 
-1. case 引用的 operation 已注册。
-2. case 引用的 fixture action 已注册。
-3. API case 目录符合接口类/方法/性质。
-4. Scenario case 目录符合业务域/业务流/性质。
-5. 首批用例足够小且可运行。
-6. baseline 初始化未写入 `prepare`。
-7. suite 指向的 YAML 文件均真实存在。
-8. 工作台资源和 manifest 已生成。
-9. 增量生成未创建重复 `caseId` 或重复目标路径。
-10. `missing-assertion` 类型优先更新已有 YAML，而不是新建相似 case。
-11. 已回读源码和现有测试能力，确认 case 没有绕开真实业务路径。
-12. 缺 fixture/stub/driver/operation/assertion 时，已转交对应技能补齐或报告阻塞。
-13. 已刷新或明确要求刷新 metadata/catalog，避免工作台和执行过滤使用过期索引。
-14. 已执行目标 case 或最小相关 suite；未执行时已说明具体阻塞原因。
-15. 执行结果已区分业务代码问题、测试资产问题、baseline/fixture/stub 问题和环境问题。
-16. 已确认断言预期的业务 Oracle 来源，且没有把源码现状直接等同于业务正确性。
-17. 源码现状与业务预期冲突时，已按明确业务预期断言，或已记录 `manual-confirm`/业务 Bug 风险。
-18. 已校验 `businessFlow` 未混入用例变体、异常原因、幂等分支、输入类型或断言目标；发现混入时已回到分析矩阵修正。
+1. YAML 路径、`caseId`、`caseNature`、`businessFlow` / `scenarioVariant` 符合 `case-organization-spec.md`，且没有新增重复 case。
+2. case 引用的 operation、fixture action、stub、driver 和 assertion 能力已注册；缺能力时已回流到对应技能或记录阻塞。
+3. API smoke 若依赖业务前置实体，已通过 `prepare.actions[]` 显式调用 fixture action；没有把 case 专属实体塞进 baseline。
+4. P0 Scenario 已逐项覆盖结构化 Scenario Implementation Contract，没有退化为单 operation、空 prepare 或仅 `code=0` 的表层用例。
+5. request、capture、step assertions 和 finalAssert 均能追溯到分析矩阵、源码证据链和业务 Oracle。
+6. suite 范围只包含本轮已确认并已接线的 case；首批执行不会扫入未确认历史/样例 case。
+7. metadata/catalog 已刷新或明确记录待刷新原因，工作台不会使用过期索引。
+8. 已运行 `starter-kit/tools/validate.*` 或执行等效人工结构校验。
+9. 已执行目标 case 或最小相关 suite；无法执行时已记录具体阻塞。
+10. 执行结果已区分业务代码问题、测试资产问题、baseline/fixture/stub 问题和环境问题。

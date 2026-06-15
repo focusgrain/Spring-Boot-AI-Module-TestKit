@@ -1,0 +1,2 @@
+-- Placeholder SQL resource for sample.seed.sampleOperationFixture cleanup.
+-- No executable cleanup statements are included because the demo table contract is not confirmed.

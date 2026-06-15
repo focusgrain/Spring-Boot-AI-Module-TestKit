@@ -24,6 +24,9 @@
 - [ ] `03-API用例组织矩阵.md` 已补充用例摘要、被测规则、输入变体、预期结果、风险点
 - [ ] `01-顶层入口矩阵.md` 已给出 `mockCreateAction`
 - [ ] `04-依赖、基线与生成前确认项.md` 已给出 `implementationTarget`
+- [ ] 多模块项目已读取目标启动模块的 sibling 模块、接口文档、实现类、Mapper、已有测试和测试配置
+- [ ] 若已识别真实顶层入口，已至少形成 1 个真实业务基础 case 的 operation、fixture/stub/driver、baseline、DB 断言目标和人工确认项
+- [ ] 对创建、启动、提交、审批、转账、归集、批次、任务等复杂业务 API，已明确合法业务起点由哪些 fixture action 准备，未把 case 专属业务实体写入 baseline
 
 ## 1.1 增量分析阶段
 
@@ -49,23 +52,34 @@
 - [ ] 已生成 `project/driver/`
 - [ ] operation 均走顶层入口，不直接指向内部 service / repository
 - [ ] suite 支持多 YAML 文件或目录装载，不要求把全部 case 合并成单个大文件
+- [ ] 首次 quickstart 若已确认真实业务目标，已生成支撑该目标的最小 operation、fixture/stub/driver、baseline、suite 和 report 接线
+- [ ] 已为当前目标 case 的业务前置实体注册或复用项目级 fixture action，且该 action 有明确返回值供 YAML `saveAs` 引用
+- [ ] 若只生成通用自检，已明确它只是 runner 自检，不代表真实业务测试基座达标
 
 ## 3. 用例阶段
 
 - [ ] 全部 case 使用 YAML
 - [ ] 已回读目标 case 涉及的入口、DTO、核心业务代码和关键数据落点
-- [ ] 已生成至少 1 条 P0 API smoke
-- [ ] 已生成至少 1 条 P0 长链路 scenario
+- [ ] 已识别候选 P0 API smoke 和 P0 长链路 scenario
+- [ ] 每条 P0 Scenario 已形成 Scenario Implementation Contract：Registry Coverage、Prepare Contract、Step Contract、Final Assertion Contract
+- [ ] quickstart 至少生成 1 条真实业务基础 case，优先 P0 API smoke，或用户确认的 P0 长链路 scenario
+- [ ] 业务 Oracle 或环境未确认时，未生成强断言业务 YAML，但已保留候选真实业务目标、候选接线方案和人工确认项
+- [ ] 只有用户明确只允许通用自检，或本地证据无法支撑任何真实业务入口接线时，才生成基础验证 case，并明确它不代表业务 case 已接入
 - [ ] API case 位于 `api/<EntryClass>/<entryMethod>/<success|failure|edge>/`
 - [ ] Scenario case 位于 `scenario/<businessDomain>/<businessFlow>/<success|failure|edge>/`
 - [ ] Scenario case 的 `businessFlow` 未混入用例变体、异常原因、幂等分支、输入类型或断言目标；这些差异已通过 `caseNature`、`scenarioVariant`、文件名、title、tags 或断言表达
 - [ ] case 引用的 `operation / action` 已注册
+- [ ] P0 Scenario 的 required operation / fixture action / stub / driver / assertion 能力均已按 Registry Coverage 接线
 - [ ] 缺 operation、fixture、stub、driver 或 assertion 能力时，已转交对应技能补齐或报告阻塞
 - [ ] prepare 只创建业务合法起点，未替代正式业务 step
+- [ ] 复杂业务 API case 的 `prepare.actions[]` 已显式调用 fixture action 准备合法业务起点；若为空，已确认该 API 确实不依赖任何业务前置实体
+- [ ] case 专属的钱包、账户、订单、批次、地址、余额、策略、能力或归属关系未被塞进 baseline 来隐藏前置准备
 - [ ] steps 走顶层 operation / driver，未绕过真实业务入口
+- [ ] steps 顺序、request、capture、step assertions 与 Step Contract 一致
 - [ ] assertions / finalAssert 覆盖关键业务结果，且没有无关噪声断言
+- [ ] finalAssert 覆盖 Final Assertion Contract 中的最终业务终态，未退化为只断言最后响应 `code=0`
 - [ ] baseline 初始化未写入 YAML `prepare`
-- [ ] 已生成或更新 `metadata/case-catalog.json`
+- [ ] 已生成或明确暂缓 `metadata/case-catalog.json`；metadata 暂缓时不阻塞执行，但必须说明 operation/fixture/case 信息如何被后续 metadata-create 或 validator 追踪
 - [ ] 涉及 64 位 ID 的字段已按精度安全方式保存，未经过普通 JS Number 回写
 
 ## 3.1 增量用例阶段
@@ -78,13 +92,13 @@
 
 ## 4. Metadata 阶段
 
-- [ ] 已生成 `project-manifest.json`
-- [ ] 已生成 `operation-catalog.json`
-- [ ] 已生成 `fixture-action-catalog.json`
-- [ ] 已生成 `assertion-catalog.json`
-- [ ] 已生成 `enum-catalog.json`
-- [ ] 已生成 `dto-schema/`
-- [ ] 已生成 `case-catalog.json`
+- [ ] 已生成或明确暂缓 `project-manifest.json`
+- [ ] 已生成或明确暂缓 `operation-catalog.json`
+- [ ] 已生成或明确暂缓 `fixture-action-catalog.json`
+- [ ] 已生成或明确暂缓 `assertion-catalog.json`
+- [ ] 已生成或明确暂缓 `enum-catalog.json`
+- [ ] 已生成或明确暂缓 `dto-schema/`
+- [ ] 已生成或明确暂缓 `case-catalog.json`
 - [ ] 待确认项已进入 `metadata-review-report.md`
 
 ## 5. 工作台阶段

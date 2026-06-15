@@ -100,18 +100,18 @@ src/test/resources/moduletest/metadata/case-catalog.json
   "version": "1.0.0",
   "cases": [
     {
-      "caseId": "API-order-create-success-001",
-      "title": "订单创建成功",
+      "caseId": "API-resource-create-success-001",
+      "title": "资源创建成功",
       "type": "api",
       "caseNature": "success",
       "priority": "P0",
-      "filePath": "src/test/resources/moduletest/cases/api/OrderClient/create/success/order-create-success.yaml",
-      "entryClass": "OrderClient",
+      "filePath": "src/test/resources/moduletest/cases/api/ResourceClient/create/success/resource-create-success.yaml",
+      "entryClass": "ResourceClient",
       "entryMethod": "create",
-      "entryOperation": "order.create",
-      "primaryOperation": "order.create",
-      "coveredOperations": ["order.create"],
-      "businessDomain": "order",
+      "entryOperation": "resource.create",
+      "primaryOperation": "resource.create",
+      "coveredOperations": ["resource.create"],
+      "businessDomain": "resource",
       "businessFlow": "create"
     }
   ]
@@ -129,6 +129,13 @@ src/test/resources/moduletest/metadata/case-catalog.json
 3. 场景视图：按 `businessDomain -> businessFlow -> caseNature -> case` 浏览。
 4. 运行结果视图：展示历史 run / case report，并能按 `caseId` 回到用例详情。
 
+运行结果视图必须清楚区分“最新 run”和“历史 run”：
+
+1. 不得删除历史 run / case report 能力，历史记录仍用于回放和排查。
+2. 默认列表应按执行时间倒序展示，并突出最新 run。
+3. 汇总区应展示最新 run 的 `totalCases` 或可推导的 case detail 数量，避免把跨 run 累积 case report 数误读为当前 suite 范围。
+4. 按 `caseId` 聚合的历史列表必须标明每条记录所属 `runId`，并标识最新 run / 历史。
+
 筛选条件应包含：
 
 1. `type`
@@ -136,10 +143,11 @@ src/test/resources/moduletest/metadata/case-catalog.json
 3. `tag`
 4. `caseNature`
 5. `operation`
-6. `entryClass`
-7. `entryMethod`
-8. `businessDomain`
-9. `businessFlow`
+6. `scenarioVariant`
+7. `entryClass`
+8. `entryMethod`
+9. `businessDomain`
+10. `businessFlow`
 
 ## 7. 报告索引
 

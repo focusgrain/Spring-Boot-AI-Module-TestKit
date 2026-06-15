@@ -39,8 +39,8 @@ cases/api/<EntryClass>/<entryMethod>/<caseNature>/<case-file>.yaml
 示例：
 
 ```text
-cases/api/OrderClient/create/success/order-create-success.yaml
-cases/api/OrderClient/create/failure/order-create-invalid-param.yaml
+cases/api/ResourceClient/create/success/resource-create-success.yaml
+cases/api/ResourceClient/create/failure/resource-create-invalid-param.yaml
 cases/api/UserClient/query/edge/user-query-empty.yaml
 ```
 
@@ -62,8 +62,8 @@ cases/scenario/<businessDomain>/<businessFlow>/<caseNature>/<case-file>.yaml
 示例：
 
 ```text
-cases/scenario/order/create-pay/success/order-create-pay-success.yaml
-cases/scenario/order/cancel/failure/order-cancel-paid-order.yaml
+cases/scenario/resource/create-confirm/success/resource-create-confirm-success.yaml
+cases/scenario/resource/archive/failure/resource-archive-locked-resource.yaml
 cases/scenario/user/register/edge/user-register-duplicate.yaml
 ```
 
@@ -80,14 +80,14 @@ cases/scenario/user/register/edge/user-register-duplicate.yaml
 
 ```text
 推荐：
-cases/scenario/order/create/success/order-create-success.yaml
-cases/scenario/order/create/failure/order-create-invalid-status.yaml
-cases/scenario/order/create/edge/order-create-idempotent-repeat.yaml
+cases/scenario/resource/create/success/resource-create-success.yaml
+cases/scenario/resource/create/failure/resource-create-invalid-status.yaml
+cases/scenario/resource/create/edge/resource-create-idempotent-repeat.yaml
 
 不推荐：
-cases/scenario/order/create-success/success/...
-cases/scenario/order/create-invalid-status/failure/...
-cases/scenario/order/create-idempotent/edge/...
+cases/scenario/resource/create-success/success/...
+cases/scenario/resource/create-invalid-status/failure/...
+cases/scenario/resource/create-idempotent/edge/...
 ```
 
 ## 5. 组织字段
@@ -96,7 +96,7 @@ API case 推荐字段：
 
 ```yaml
 caseNature: success
-entryClass: OrderClient
+entryClass: ResourceClient
 entryMethod: create
 ```
 
@@ -104,25 +104,25 @@ Scenario case 推荐字段：
 
 ```yaml
 caseNature: success
-businessDomain: order
-businessFlow: create-pay
+businessDomain: resource
+businessFlow: create-confirm
 scenarioVariant: normal
-primaryOperation: order.create
+primaryOperation: resource.create
 coveredOperations:
-  - order.create
-  - payment.pay
+  - resource.create
+  - workflow.confirm
 ```
 
-如果当前 runner 模型暂不保留未知字段，则这些信息必须生成到 `metadata/case-catalog.json`，不能阻塞测试执行。
+`scenarioVariant` 是 YAML 主事实源字段，用于表达同一业务流下的正常、幂等、重复提交、非法状态、权限/归属失败、外部依赖失败等变体。metadata/case-catalog.json 应同步保留该字段，不能反向替代 YAML。
 
 ## 6. 命名规则
 
 目录命名：
 
-1. `EntryClass` 使用真实顶层入口类名，例如 `OrderClient`。
+1. `EntryClass` 使用真实顶层入口类名，例如 `ResourceClient`。
 2. `entryMethod` 使用真实 Java 方法名，例如 `create`。
 3. `businessDomain`、`businessFlow`、文件名使用 lower-kebab-case。
-4. `businessFlow` 命名应使用业务能力动词或稳定流程名，例如 `create`、`cancel`、`approve`、`settle`、`transfer`；不要把 `success`、`failure`、`edge`、`idempotent`、`invalid-*`、`duplicate-*`、`*-not-found`、`*-token`、状态枚举或具体断言目标写入 `businessFlow`。
+4. `businessFlow` 命名应使用业务能力动词或稳定流程名，例如 `create`、`archive`、`approve`、`confirm`、`sync`；不要把 `success`、`failure`、`edge`、`idempotent`、`invalid-*`、`duplicate-*`、`*-not-found`、`*-token`、状态枚举或具体断言目标写入 `businessFlow`。
 5. 如果需要表达上述差异，优先写入 `scenarioVariant`、case 文件名、title、tags 或断言说明。
 
 caseId 命名：
@@ -135,20 +135,67 @@ SCN-<DOMAIN>-<FLOW>-<NATURE>-NNN
 示例：
 
 ```text
-API-ORDER-CREATE-SUCCESS-001
+API-RESOURCE-CREATE-SUCCESS-001
 API-USER-QUERY-EDGE-001
-SCN-ORDER-CREATE-PAY-SUCCESS-001
+SCN-RESOURCE-CREATE-CONFIRM-SUCCESS-001
 ```
 
 ## 7. 新项目首批生成规则
 
-全新项目或模块首批只生成最小可执行集合：
+全新项目或模块首批只生成最小可执行集合，并按人工确认程度分级：
 
-1. 一条 P0 API smoke case。
-2. 一条 P0 长链路 Scenario case。
-3. 支撑这两条 case 的最小 registry、fixture、stub 和 baseline。
+1. 默认 quickstart 目标是至少一条真实业务基础 case：优先 P0 API smoke，或用户确认的 P0 长链路 Scenario。项目复杂度允许时可以同时生成一条 API smoke 和一条 Scenario。
+2. 业务 Oracle、baseline、fixture、stub、driver 和执行环境未确认时，不生成强断言业务 YAML；必须先输出候选真实业务目标、候选接线方案和人工确认项。
+3. 只有用户明确只允许通用自检，或本地证据无法支撑任何真实业务入口接线时，才生成一条基础验证 case，用于验证 runner、registry、suite、YAML 装载、基础断言和 report。该 case 不能作为真实业务接入达标结论。
+4. 支撑当前已确认目标的最小 registry、fixture、stub 和 baseline。
 
-首批 smoke 和首条长场景跑通前，不应铺开大量 API 边界用例。
+真实业务基础 case 跑通前，不应铺开大量 API 边界用例。通用自检只能作为临时自检或排障路径。
+
+## 7A. Scenario Implementation Contract
+
+每条准备生成的 P0 Scenario 必须先形成实现契约。契约可以写在 `02-场景组织矩阵.md` 的展开段落中，也可以写入同目录补充小节，但必须能被后续技能直接消费。
+
+契约至少包含四部分：
+
+1. `Registry Coverage`：列出需要的 operation、fixture action、stub、driver 和 assertion。`status=required` 的能力未实现时，不得生成最终 YAML，只能转入 `module-mock-create` 或人工确认。
+2. `Prepare Contract`：列出进入第一步正式业务动作前必须存在的数据，说明来源是 baseline、fixture、stub 还是环境。prepare 只构造合法业务起点和外部依赖条件，不得执行待验证的主业务步骤；case 专属业务实体不得隐藏在 baseline。
+3. `Step Contract`：列出每个正式业务步骤的 `stepId`、`operationId`、request 来源、capture、响应断言和 DB 断言。每个 step 只能表达一个正式业务动作，必须走 operation 或 driver，不走内部 service/repository。
+4. `Final Assertion Contract`：列出场景最终业务终态和业务 Oracle 来源。finalAssert 只验证最终业务终态，不能只断言最后一次响应 `code=0`。
+
+为便于后续技能和 validator 消费，P0 Scenario 的契约必须包含下面的结构化块；字段值使用逗号分隔，不写不确定内容，未确认内容放入 `manualConfirm`：
+
+```yaml
+scenarioContract:
+  caseId: SCN-RESOURCE-CREATE-SUCCESS-001
+  status: ready
+  operations: resource.create, workflow.confirm
+  fixtureActions: resource.seed.validResource
+  stubs: workflowClient.confirm
+  drivers: ""
+  prepareActions: resource.seed.validResource
+  stepOperations: create:resource.create, confirm:workflow.confirm
+  stepDbAsserts: create:resource.status, confirm:workflow.status
+  finalDbAsserts: resource.status, workflow.status
+  oracleSource: requirement, interface-contract
+  sourceEvidence: entry=ResourceClient#create; dto=ResourceCreateRequest; branch=ResourceService#create; db=resource_table.status; oracle=design-doc
+  manualConfirm: ""
+```
+
+规则：
+
+1. `status=ready` 才能交给 `module-test-create` 生成最终 YAML；否则只能进入补齐或人工确认。
+2. `operations`、`fixtureActions`、`prepareActions`、`stepOperations`、`stepDbAsserts` 和 `finalDbAsserts` 必须与后续 YAML 可逐项对应。
+3. `sourceEvidence` 至少覆盖入口、DTO、核心业务分支、DB 落点和 Oracle 来源；缺项时不得标记 `ready`。
+4. API smoke 不要求使用 `scenarioContract`，但复杂 API 的前置和断言仍必须在 API 矩阵中写清楚。
+
+技能职责：
+
+1. `module-test-analyze` 负责发现并输出契约，不能只写“需要前置数据”或“需要 DB 断言”。
+2. `module-mock-create` 负责实现 Registry Coverage 中缺失的 operation、fixture action、stub、driver、baseline 和 suite/report 接线。
+3. `module-test-create` 负责逐项消费契约并生成 YAML：`prepare.actions[]` 覆盖 Prepare Contract，`steps[]` 覆盖 Step Contract，step assertions 和 finalAssert 覆盖必须断言。
+4. `module-test-execute` 负责按契约定位问题：registry/action 缺失属于测试资产问题；stub/baseline/fixture 不满足契约属于测试资产或环境问题；operation 响应或 DB 事实不符合业务 Oracle 属于业务代码 Bug 风险；契约缺少必要断言则回流分析为 `missing-assertion`。
+
+P0 Scenario 没有 Scenario Implementation Contract 时，不生成最终 YAML；发现 registry、fixture、stub、driver 或 assertion 能力缺失时，先补能力，不改弱场景。API smoke 可以简化，但不能替代已经识别出的 P0 长链路 Scenario。
 
 ## 8. 工作台视图要求
 
@@ -183,6 +230,8 @@ SCN-ORDER-CREATE-PAY-SUCCESS-001
 | `gapType` | `missing-success`、`missing-failure`、`missing-edge`、`missing-assertion`、`stale-case`、`duplicate-risk` |
 | `建议批次` | `P0-now`、`P1-next`、`backlog` |
 | `reviewNotes` | 评审备注，可为空 |
+| `sourceEvidence` | `entry=...; dto=...; branch=...; db=...; oracle=...`，用于说明源码证据链 |
+| `contractStatus` | `ready`、`blocked`、`manual-confirm` |
 
 判定规则：
 

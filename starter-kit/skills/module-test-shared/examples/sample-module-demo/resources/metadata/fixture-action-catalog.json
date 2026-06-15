@@ -1,0 +1,131 @@
+[
+  {
+    "id": "fixture.variables",
+    "displayName": "初始化运行时变量",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "any map structure"
+    ],
+    "returns": [
+      "saved to the variable named by saveAs"
+    ]
+  },
+  {
+    "id": "fixture.stubResponse",
+    "displayName": "注入辅助依赖 stub 响应",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "client",
+      "method",
+      "response | sequence"
+    ],
+    "returns": []
+  },
+  {
+    "id": "fixture.sql",
+    "displayName": "执行内联 SQL",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "statements"
+    ],
+    "returns": []
+  },
+  {
+    "id": "fixture.sqlFile",
+    "displayName": "执行 SQL 文件",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "resource"
+    ],
+    "returns": []
+  },
+  {
+    "id": "sample.seed.sampleOperationFixture",
+    "displayName": "预置样例示例操作数据",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "resource"
+    ],
+    "returns": [
+      "input args"
+    ]
+  },
+  {
+    "id": "sample.seed.referenceDataFixture",
+    "displayName": "预置参考数据",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "primaryId",
+      "secondaryId",
+      "typeCodes"
+    ],
+    "returns": [
+      "referenceData"
+    ]
+  },
+  {
+    "id": "sample.seed.relationFixture",
+    "displayName": "预置关联数据",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "requestPrefix",
+      "primaryId",
+      "secondaryId",
+      "typeCode"
+    ],
+    "returns": [
+      "relationId"
+    ]
+  },
+  {
+    "id": "sample.seed.sampleRecordFixture",
+    "displayName": "预置样例记录数据",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "requestPrefix",
+      "relationId",
+      "secondaryId",
+      "typeCode",
+      "sampleValue",
+      "entityName"
+    ],
+    "returns": [
+      "sampleRecordId"
+    ]
+  },
+  {
+    "id": "sample.seed.auxiliaryContextFixture",
+    "displayName": "预置辅助上下文示例值",
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "args": [
+      "relationId",
+      "secondaryId",
+      "typeCode",
+      "backupTypeCode",
+      "referenceRef",
+      "primaryValue",
+      "backupValue"
+    ],
+    "returns": [
+      "secondaryEntityRef"
+    ]
+  }
+]

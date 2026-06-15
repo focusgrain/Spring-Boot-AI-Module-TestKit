@@ -1,0 +1,139 @@
+suite: sample-api-demo
+cases:
+  - caseId: API-DEMO-PREPARE-001
+    title: 示例操作预处理接口用例示例
+    type: api
+    operation: sample.operation.prepareSampleOperation
+    priority: P0
+    caseNature: success
+    entryClass: SampleOperationClient
+    entryMethod: prepareSampleOperation
+    primaryOperation: sample.operation.prepareSampleOperation
+    coveredOperations:
+      - sample.operation.prepareSampleOperation
+    tags:
+      - demo
+      - api
+      - demo
+    prepare:
+      actions:
+        - action: fixture.variables
+          saveAs: fixture
+          args:
+            referenceData:
+              primaryId: 1001
+              secondaryId: 2001
+              typeCode: 3001
+              backupTypeCode: 3002
+              referenceRef: 'SAMPLE-REF-2001'
+              typeCodes:
+                - 3002
+                - 3001
+        - action: sample.seed.referenceDataFixture
+          saveAs: referenceDataResult
+          args:
+            primaryId: '${fixture.referenceData.primaryId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCodes: '${fixture.referenceData.typeCodes}'
+        - action: fixture.stubResponse
+          args:
+            client: referenceClient
+            method: buildReferenceContext
+            sequence:
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - candidateRef: '${random.requestId:api_prepare_temp}'
+                      displayRef: display_temp_001
+                      categoryCode: category-temp
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - candidateRef: '${random.requestId:api_prepare_primary}'
+                      displayRef: display_primary_001
+                      categoryCode: category-primary
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - candidateRef: '${random.requestId:api_prepare_secondary}'
+                      displayRef: display_secondary_001
+                      categoryCode: category-secondary
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - candidateRef: '${random.requestId:api_prepare_source_temp}'
+                      displayRef: display_entity_primary_temp_001
+                      categoryCode: category-main
+              - code: '0'
+                status: '0'
+                result:
+                  items:
+                    - candidateRef: '${random.requestId:api_prepare_target_temp}'
+                      displayRef: display_entity_target_temp_001
+                      categoryCode: category-target
+        - action: sample.seed.relationFixture
+          saveAs: relation
+          args:
+            requestPrefix: api_prepare_relation
+            primaryId: '${fixture.referenceData.primaryId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCode: '${fixture.referenceData.typeCode}'
+        - action: sample.seed.sampleRecordFixture
+          saveAs: primaryEntity
+          args:
+            requestPrefix: api_prepare_source
+            relationId: '${relation.relationId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCode: '${fixture.referenceData.typeCode}'
+            sampleValue: 100
+            entityName: api_prepare_primary_entity
+        - action: sample.seed.sampleRecordFixture
+          saveAs: targetEntity
+          args:
+            requestPrefix: api_prepare_target
+            relationId: '${relation.relationId}'
+            secondaryId: '${fixture.referenceData.secondaryId}'
+            typeCode: '${fixture.referenceData.typeCode}'
+            sampleValue: 0
+            entityName: api_prepare_target_entity
+        - action: fixture.stubResponse
+          args:
+            client: auxiliaryClient
+            method: submitAuxiliaryRequest
+            response:
+              code: '0'
+              status: '0'
+              result:
+                submissionId: SUBMISSION-001
+    request:
+      dtoType: SampleOperationPrepareDTO
+      body:
+        requestId: '${random.requestId:api_prepare_demo}'
+        primary:
+          entityRole: PRIMARY_ENTITY
+          sampleRecordId: '${primaryEntity.sampleRecordId}'
+          secondaryId: '${fixture.referenceData.secondaryId}'
+          typeCode: '${fixture.referenceData.typeCode}'
+          referenceRef: '${fixture.referenceData.referenceRef}'
+        secondary:
+          entityRole: PRIMARY_ENTITY
+          sampleRecordId: '${targetEntity.sampleRecordId}'
+          secondaryId: '${fixture.referenceData.secondaryId}'
+          typeCode: '${fixture.referenceData.typeCode}'
+          referenceRef: '${fixture.referenceData.referenceRef}'
+        sampleValue: 12.5
+        executionMode: STANDARD_MODE
+        metadata:
+          source: moduletest
+          caseId: '${caseId}'
+    capture:
+      - from: result.flowId
+        as: flowId
+    assertions:
+      response:
+        - path: code
+          equals: '0'

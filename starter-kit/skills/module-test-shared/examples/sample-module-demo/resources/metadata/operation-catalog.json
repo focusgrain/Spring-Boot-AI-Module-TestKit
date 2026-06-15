@@ -1,0 +1,117 @@
+[
+  {
+    "id": "sample.operation.prepareSampleOperation",
+    "displayName": "示例操作预处理",
+    "entryType": "feign",
+    "dtoType": "SampleOperationPrepareDTO",
+    "operationComplexity": "scenario-node",
+    "businessPrerequisites": [
+      "reference data, relation and sample records exist"
+    ],
+    "requiredFixtureActions": [
+      "sample.seed.referenceDataFixture",
+      "sample.seed.relationFixture",
+      "sample.seed.sampleRecordFixture"
+    ],
+    "minimumScenarioChain": [
+      "sample.operation.prepareSampleOperation",
+      "sample.operation.cancelSampleOperation"
+    ],
+    "allowEmptyPrepare": false,
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "request.body",
+      "assertions"
+    ]
+  },
+  {
+    "id": "sample.operation.createSampleOperation",
+    "displayName": "示例操作创建",
+    "entryType": "feign",
+    "dtoType": "SampleOperationCreateDTO",
+    "operationComplexity": "business-command",
+    "businessPrerequisites": [
+      "reference data and relation exist"
+    ],
+    "requiredFixtureActions": [
+      "sample.seed.referenceDataFixture",
+      "sample.seed.relationFixture"
+    ],
+    "minimumScenarioChain": [
+      "sample.operation.createSampleOperation"
+    ],
+    "allowEmptyPrepare": false,
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "request.body",
+      "assertions"
+    ]
+  },
+  {
+    "id": "sample.operation.cancelSampleOperation",
+    "displayName": "示例操作取消",
+    "entryType": "feign",
+    "dtoType": "SampleOperationCancelDTO",
+    "operationComplexity": "scenario-node",
+    "businessPrerequisites": [
+      "prepared sample operation flow exists"
+    ],
+    "requiredFixtureActions": [
+      "sample.seed.sampleRecordFixture"
+    ],
+    "minimumScenarioChain": [
+      "sample.operation.prepareSampleOperation",
+      "sample.operation.cancelSampleOperation"
+    ],
+    "allowEmptyPrepare": false,
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "request.body",
+      "assertions"
+    ]
+  },
+  {
+    "id": "sample.event.sampleOperationExecution.consume",
+    "displayName": "消费操作任务执行事件",
+    "entryType": "event",
+    "dtoType": "SampleOperationExecutionEvent",
+    "operationComplexity": "event-driver",
+    "businessPrerequisites": [],
+    "requiredFixtureActions": [],
+    "minimumScenarioChain": [
+      "sample.event.sampleOperationExecution.consume"
+    ],
+    "allowEmptyPrepare": true,
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "args"
+    ]
+  },
+  {
+    "id": "sample.event.sampleSignal.consume",
+    "displayName": "消费样例信号事件",
+    "entryType": "event",
+    "dtoType": "SampleSignalEvent",
+    "operationComplexity": "event-driver",
+    "businessPrerequisites": [],
+    "requiredFixtureActions": [],
+    "minimumScenarioChain": [
+      "sample.event.sampleSignal.consume"
+    ],
+    "allowEmptyPrepare": true,
+    "source": "SampleModuleCaseRegistry",
+    "status": "confirmed",
+    "confidence": "high",
+    "editableHints": [
+      "args"
+    ]
+  }
+]

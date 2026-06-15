@@ -70,8 +70,8 @@ src/test/resources/moduletest/
 
 共享层不得写死项目语义，例如：
 
-- `fakeAssetInvocations`
-- `kafkaRecords`
+- `fakeDomainInvocations`
+- `messageRecords`
 - 具体业务模块名
 
 统一改为：

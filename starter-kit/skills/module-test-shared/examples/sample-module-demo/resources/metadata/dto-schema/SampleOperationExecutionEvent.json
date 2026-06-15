@@ -1,0 +1,39 @@
+{
+  "typeName": "SampleOperationExecutionEvent",
+  "source": "SampleModuleEventDriver",
+  "status": "inferred",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "事件 ID",
+      "enumRef": null
+    },
+    {
+      "name": "requestId",
+      "type": "string",
+      "required": false,
+      "nullable": true,
+      "description": "请求 ID",
+      "enumRef": null
+    },
+    {
+      "name": "operationId",
+      "type": "integer",
+      "required": false,
+      "nullable": true,
+      "description": "任务 ID",
+      "enumRef": null
+    },
+    {
+      "name": "flowId",
+      "type": "string",
+      "required": false,
+      "nullable": true,
+      "description": "流程 ID",
+      "enumRef": null
+    }
+  ]
+}

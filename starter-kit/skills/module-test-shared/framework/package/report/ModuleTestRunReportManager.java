@@ -36,6 +36,8 @@ public class ModuleTestRunReportManager {
     private static final String REPORT_VERSION = "v1";
     private static final String REPORTS_GLOBAL = "window.MODULE_TEST_WORKBENCH_REPORTS";
     private static final String REPORT_INDEX_GLOBAL = "window.MODULE_TEST_WORKBENCH_REPORT_INDEX";
+    private static final String EXPOSE_ENVIRONMENT_DETAILS_PROPERTY = "moduletest.report.exposeEnvironmentDetails";
+    private static final String REDACTED = "<redacted>";
     private static final Object WORKBENCH_INDEX_LOCK = new Object();
 
     private final ObjectMapper objectMapper;
@@ -106,6 +108,7 @@ public class ModuleTestRunReportManager {
         report.entryMethod = caseDefinition.getEntryMethod();
         report.businessDomain = caseDefinition.getBusinessDomain();
         report.businessFlow = caseDefinition.getBusinessFlow();
+        report.scenarioVariant = caseDefinition.getScenarioVariant();
         report.primaryOperation = caseDefinition.getPrimaryOperation();
         if (caseDefinition.getCoveredOperations() != null) {
             report.coveredOperations.addAll(caseDefinition.getCoveredOperations());
@@ -133,6 +136,7 @@ public class ModuleTestRunReportManager {
         summary.entryMethod = caseReport.entryMethod;
         summary.businessDomain = caseReport.businessDomain;
         summary.businessFlow = caseReport.businessFlow;
+        summary.scenarioVariant = caseReport.scenarioVariant;
         summary.primaryOperation = caseReport.primaryOperation;
         summary.status = caseReport.status;
         summary.stage = caseReport.stage;
@@ -220,7 +224,7 @@ public class ModuleTestRunReportManager {
                 }
                 Map<String, Object> index = new LinkedHashMap<String, Object>();
                 index.put("generatedAt", formatTime(Instant.now()));
-                index.put("reportRoot", reportRoot.toString().replace('\\', '/'));
+                index.put("reportRoot", reportRootForMetadata(reportRoot));
                 index.put("files", new ArrayList<String>(files));
                 writeReportIndexJavaScriptAtomically(indexPath, index);
                 writeWorkbenchDataFile();
@@ -541,16 +545,38 @@ public class ModuleTestRunReportManager {
         environment.put("suiteClass", suiteClass.getName());
         environment.put("suiteDisplayName", suiteDisplayName);
         environment.put("caseFile", caseFile);
-        environment.put("reportRoot", reportRoot.toString().replace('\\', '/'));
+        environment.put("reportRoot", reportRootForMetadata(reportRoot));
         environment.put("javaVersion", System.getProperty("java.version"));
         environment.put("osName", System.getProperty("os.name"));
         environment.put("osArch", System.getProperty("os.arch"));
-        environment.put("userName", System.getProperty("user.name"));
-        environment.put("hostName", resolveHostName());
+        environment.put("userName", environmentDetail(System.getProperty("user.name")));
+        environment.put("hostName", environmentDetail(resolveHostName()));
         if (extraEnvironment != null) {
             environment.putAll(extraEnvironment);
         }
         return environment;
+    }
+
+    private static String reportRootForMetadata(Path reportRoot) {
+        if (reportRoot == null) {
+            return null;
+        }
+        if (exposeEnvironmentDetails()) {
+            return reportRoot.toString().replace('\\', '/');
+        }
+        Path fileName = reportRoot.getFileName();
+        return fileName == null ? REDACTED : fileName.toString();
+    }
+
+    private static String environmentDetail(String value) {
+        if (exposeEnvironmentDetails()) {
+            return value;
+        }
+        return isBlank(value) ? value : REDACTED;
+    }
+
+    private static boolean exposeEnvironmentDetails() {
+        return Boolean.parseBoolean(System.getProperty(EXPOSE_ENVIRONMENT_DETAILS_PROPERTY, "false"));
     }
 
     private static String resolveHostName() {

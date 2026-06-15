@@ -11,6 +11,7 @@ public class ModuleTestCaseSummary {
     public String entryMethod;
     public String businessDomain;
     public String businessFlow;
+    public String scenarioVariant;
     public String primaryOperation;
     public String status;
     public String stage;

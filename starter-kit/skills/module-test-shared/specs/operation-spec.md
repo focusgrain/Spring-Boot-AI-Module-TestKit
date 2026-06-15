@@ -24,13 +24,13 @@
 错误示例：
 
 ```yaml
-operation: orderAppService.createOrder
+operation: resourceAppService.createResource
 ```
 
 正确示例：
 
 ```yaml
-operation: order.create
+operation: resource.create
 ```
 
 ## 4. 顶层入口规则
@@ -48,8 +48,8 @@ operation: order.create
 示例：
 
 ```text
-order.create
-order.cancel
+resource.create
+resource.archive
 ```
 
 特点：
@@ -62,7 +62,7 @@ order.cancel
 示例：
 
 ```text
-order.event.created.consume
+resource.event.created.consume
 ```
 
 特点：
@@ -75,7 +75,7 @@ order.event.created.consume
 示例：
 
 ```text
-order.task.timeout.scan
+resource.task.timeout.scan
 ```
 
 特点：
@@ -129,3 +129,49 @@ args
 2. 不允许让 operation 直接指向内部 service。
 3. 不允许把不同类型 operation 混用同一种输入结构。
 4. 生成前必须先核对 operation registry。
+
+## 10. Operation Catalog 复杂业务字段
+
+`operation-catalog.json` 的每个 operation 条目可以增加以下可选字段。既有 catalog 不包含这些字段时仍然有效。
+
+1. `operationComplexity`：取值为 `simple-query`、`business-command`、`scenario-node`、`event-driver`、`scheduler-driver`。
+2. `businessPrerequisites`：数组，描述 operation 有意义执行前必须存在的业务起点。
+3. `requiredFixtureActions`：数组，列出生成 YAML 前应存在并使用的 fixture action ID。
+4. `minimumScenarioChain`：数组，描述复杂场景建议的最小业务链路。
+5. `allowEmptyPrepare`：boolean。省略时默认只有 `simple-query` 允许空 `prepare.actions`。
+
+推荐语义：
+
+1. `simple-query`：只读查询或轻量读取类操作，可显式使用 `allowEmptyPrepare: true`。
+2. `business-command`：会改变业务状态或依赖领域实体的命令，通常应要求 fixture action。
+3. `scenario-node`：更适合作为复杂场景链路中节点的 operation，通常应要求 fixture action 或前序 step。
+4. `event-driver`：消息或事件入口。
+5. `scheduler-driver`：定时任务入口。
+
+对 `business-command` 和 `scenario-node`，除非显式设置 `allowEmptyPrepare: true`，否则空 `prepare.actions` 应视为错误结构。
+如果 `requiredFixtureActions` 非空，生成的 YAML 必须在 `prepare.actions` 中至少包含其中一个 action ID。
+validator 会消费这些字段：复杂 operation 空 `prepare.actions` 输出 FAIL；`requiredFixtureActions` 非空但未命中任何 `prepare.actions[].action` 输出 FAIL。
+业务前置数据不应只隐藏在 baseline SQL 中；baseline 只提供全局稳定状态，单用例业务起点应通过 fixture action 或 scenario step 显式表达。
+
+示例：
+
+```json
+{
+  "id": "sweep.batch.create",
+  "displayName": "Create sweep batch",
+  "operationComplexity": "business-command",
+  "businessPrerequisites": [
+    "eligible client accounts exist",
+    "sweep rules exist"
+  ],
+  "requiredFixtureActions": [
+    "sweep.seed.clientAccount",
+    "sweep.seed.sweepRule"
+  ],
+  "minimumScenarioChain": [
+    "sweep.client.prepare",
+    "sweep.batch.create"
+  ],
+  "allowEmptyPrepare": false
+}
+```

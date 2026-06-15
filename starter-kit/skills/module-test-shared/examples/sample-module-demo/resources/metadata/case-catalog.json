@@ -1,0 +1,72 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "cases": [
+    {
+      "caseId": "API-DEMO-PREPARE-001",
+      "title": "示例操作预处理接口用例示例",
+      "type": "api",
+      "caseNature": "success",
+      "priority": "P0",
+      "tags": [
+        "demo",
+        "api",
+        "demo"
+      ],
+      "filePath": "resources/cases/api/SampleOperationClient/prepareSampleOperation/success/sample-operation-prepare.yaml",
+      "suite": "sample-api-demo",
+      "entryClass": "SampleOperationClient",
+      "entryMethod": "prepareSampleOperation",
+      "entryOperation": "sample.operation.prepareSampleOperation",
+      "primaryOperation": "sample.operation.prepareSampleOperation",
+      "coveredOperations": [
+        "sample.operation.prepareSampleOperation"
+      ]
+    },
+    {
+      "caseId": "API-DEMO-AUXILIARY-PREPARE-001",
+      "title": "辅助依赖提交示例操作预处理接口用例示例",
+      "type": "api",
+      "caseNature": "success",
+      "priority": "P0",
+      "tags": [
+        "demo",
+        "api",
+        "demo",
+        "auxiliary"
+      ],
+      "filePath": "resources/cases/api/SampleOperationClient/prepareSampleOperation/success/auxiliary-sample-operation-prepare.yaml",
+      "suite": "sample-api-demo",
+      "entryClass": "SampleOperationClient",
+      "entryMethod": "prepareSampleOperation",
+      "entryOperation": "sample.operation.prepareSampleOperation",
+      "primaryOperation": "sample.operation.prepareSampleOperation",
+      "coveredOperations": [
+        "sample.operation.prepareSampleOperation"
+      ]
+    },
+    {
+      "caseId": "SCN-DEMO-CANCEL-001",
+      "title": "示例操作预处理后取消的场景用例示例",
+      "type": "scenario",
+      "caseNature": "success",
+      "priority": "P0",
+      "tags": [
+        "demo",
+        "scenario",
+        "demo"
+      ],
+      "filePath": "resources/cases/scenario/sample-flow/cancel-sample-operation/success/sample-operation-cancel.yaml",
+      "suite": "sample-scenario-demo",
+      "entryOperation": "sample.operation.cancelSampleOperation",
+      "primaryOperation": "sample.operation.cancelSampleOperation",
+      "coveredOperations": [
+        "sample.operation.prepareSampleOperation",
+        "sample.operation.cancelSampleOperation"
+      ],
+      "businessDomain": "sample-flow",
+      "businessFlow": "cancel-sample-operation",
+      "scenarioVariant": "normal"
+    }
+  ]
+}

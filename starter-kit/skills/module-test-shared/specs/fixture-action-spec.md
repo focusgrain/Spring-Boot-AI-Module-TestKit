@@ -35,13 +35,13 @@ prepare:
 错误示例：
 
 ```yaml
-action: com.example.OrderBuilder.prepareData
+action: com.example.ResourceBuilder.prepareData
 ```
 
 正确示例：
 
 ```yaml
-action: project.seed.orderFixture
+action: project.seed.resourceFixture
 ```
 
 ### 3.2 `saveAs`
@@ -106,7 +106,7 @@ action: project.seed.orderFixture
 ```yaml
 - action: fixture.stubResponse
   args:
-    client: externalClient
+    client: dependencyClient
     method: submit
     response:
       code: "0"
@@ -122,7 +122,7 @@ action: project.seed.orderFixture
 
 ```text
 project.seed.basicData
-project.seed.orderFixture
+project.seed.resourceFixture
 project.seed.userFixture
 ```
 
@@ -140,8 +140,8 @@ case 文件中只写 `actionId`，不直接暴露 Java 类名和方法名。
 ## 6. `saveAs` 与 runtime
 
 ```yaml
-- action: project.seed.orderFixture
-  saveAs: order
+- action: project.seed.resourceFixture
+  saveAs: resource
   args:
     userId: ${user.id}
 ```
@@ -149,7 +149,7 @@ case 文件中只写 `actionId`，不直接暴露 Java 类名和方法名。
 后续可以引用：
 
 ```yaml
-orderId: ${order.orderId}
+resourceId: ${resource.resourceId}
 ```
 
 ## 7. 设计边界

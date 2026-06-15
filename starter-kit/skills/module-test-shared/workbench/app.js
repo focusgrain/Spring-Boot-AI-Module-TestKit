@@ -1,4 +1,4 @@
-﻿
+
 (() => {
   const state = {
     projectRootName: "",
@@ -125,6 +125,7 @@
       entryMethod: normalized.entryMethod,
       businessDomain: normalized.businessDomain,
       businessFlow: normalized.businessFlow,
+      scenarioVariant: normalized.scenarioVariant,
       primaryOperation: normalized.primaryOperation,
       coveredOperations: ensureArray(normalized.coveredOperations),
       tags: ensureArray(normalized.tags),
@@ -134,7 +135,7 @@
       assertions: normalizeAssertionBlock(normalized.assertions),
       steps: ensureArray(normalized.steps).map(normalizeStep),
       finalAssert: normalizeAssertionBlock(normalized.finalAssert)
-    }, ["caseId", "title", "type", "operation", "priority", "caseNature", "entryClass", "entryMethod", "businessDomain", "businessFlow", "primaryOperation", "coveredOperations", "tags", "prepare", "request", "capture", "assertions", "steps", "finalAssert"]);
+    }, ["caseId", "title", "type", "operation", "priority", "caseNature", "entryClass", "entryMethod", "businessDomain", "businessFlow", "scenarioVariant", "primaryOperation", "coveredOperations", "tags", "prepare", "request", "capture", "assertions", "steps", "finalAssert"]);
   }
 
   function normalizeCaseFileData(data) {
@@ -721,6 +722,7 @@
     const legacyScenario = inferLegacyScenarioGrouping(file.path);
     const businessDomain = text(firstDefined(caseDefinition.businessDomain, catalog.businessDomain, inferPathSegment(file.path, "scenario", 1, ""), legacyScenario.domain));
     const businessFlow = text(firstDefined(caseDefinition.businessFlow, catalog.businessFlow, inferPathSegment(file.path, "scenario", 2, ""), legacyScenario.flow));
+    const scenarioVariant = text(firstDefined(caseDefinition.scenarioVariant, catalog.scenarioVariant));
     const caseNature = text(firstDefined(caseDefinition.caseNature, catalog.caseNature, inferCaseNature(caseDefinition, file.path)));
     const caseCoveredOperations = ensureArray(caseDefinition.coveredOperations).map(text).filter(Boolean);
     const catalogCoveredOperations = ensureArray(catalog.coveredOperations).map(text).filter(Boolean);
@@ -737,7 +739,8 @@
       primaryOperation: text(firstDefined(caseDefinition.primaryOperation, catalog.primaryOperation, caseDefinition.operation, coveredOperations[0])),
       coveredOperations,
       businessDomain: businessDomain || (type === "api" ? entryClass : ""),
-      businessFlow: businessFlow || (type === "api" ? entryMethod : "")
+      businessFlow: businessFlow || (type === "api" ? entryMethod : ""),
+      scenarioVariant
     };
   }
 
@@ -773,6 +776,7 @@
           coveredOperations: organization.coveredOperations,
           businessDomain: organization.businessDomain,
           businessFlow: organization.businessFlow,
+          scenarioVariant: organization.scenarioVariant,
           tags: ensureArray(caseDefinition.tags).map(text),
           operation: text(caseDefinition.operation),
           scope: deriveCaseScope(caseDefinition),
@@ -948,7 +952,7 @@
       if (state.filters.priority && entry.priority !== state.filters.priority) return false;
       if (tag && !entry.tags.some((item) => item.toLowerCase().includes(tag))) return false;
       if (!search) return true;
-      const haystack = [entry.caseId, entry.title, entry.operation, entry.primaryOperation, entry.coveredOperations.join(" "), entry.entryClass, entry.entryMethod, entry.businessDomain, entry.businessFlow, entry.caseNature, entry.suite, entry.tags.join(" ")].join(" ").toLowerCase();
+      const haystack = [entry.caseId, entry.title, entry.operation, entry.primaryOperation, entry.coveredOperations.join(" "), entry.entryClass, entry.entryMethod, entry.businessDomain, entry.businessFlow, entry.scenarioVariant, entry.caseNature, entry.suite, entry.tags.join(" ")].join(" ").toLowerCase();
       return haystack.includes(search);
     });
   }
@@ -2365,18 +2369,21 @@
       els.reportPanel.innerHTML = `<div class="empty">当前目录没有扫描到 <code>doc/temp/test-reports/runs</code> 下的结构化报告。<br>如果你只打开了 <code>src/test/resources</code>，浏览器无法读取同级 <code>target</code>；请打开模块根目录，或点击顶部 <strong>追加报告</strong> 并选择 <code>target/doc/temp/test-reports</code>。</div>`;
       return;
     }
-    const runs = state.reportRuns.slice().sort((a, b) => text(b.data.startedAt).localeCompare(text(a.data.startedAt)));
+    const runs = orderedReportRuns();
+    const latest = runs[0] || null;
+    const latestRunId = latest && latest.data && latest.data.runId || "";
     const passed = runs.filter((item) => item.data.status === "PASSED").length;
     const failed = runs.filter((item) => item.data.status === "FAILED").length;
     els.reportPanel.innerHTML = `<div class="report-center">
       <section class="report-summary-grid">
         ${renderMetric("执行批次", runs.length)}
+        ${renderMetric("最新 run 用例", latest ? String(runTotalCases(latest.data, caseReportsForRun(latest.data.runId))) : "0")}
         ${renderMetric("通过批次", passed)}
         ${renderMetric("失败批次", failed)}
-        ${renderMetric("用例报告", state.reportCases.length)}
       </section>
+      ${renderRunBoundaryNotice(latest, runs.length)}
       <section class="report-list report-run-list">
-        ${runs.length ? runs.map(renderRunRow).join("") : `<div class="hint">只扫描到了 case detail，未扫描到 run-summary.js。</div>`}
+        ${runs.length ? runs.map((item) => renderRunRow(item, latestRunId)).join("") : `<div class="hint">只扫描到了 case detail，未扫描到 run-summary.js。</div>`}
       </section>
     </div>`;
     els.reportPanel.querySelectorAll("[data-action='open-run']").forEach((node) => {
@@ -2647,6 +2654,7 @@
 
   function renderCaseReportHistory() {
     const reports = caseReportsFor(state.selectedReportCaseId);
+    const latestRunId = latestReportRunId();
     els.reportBackBtn.hidden = false;
     els.reportPageTitle.className = "panel-title";
     els.reportPageTitle.textContent = "Case 测试报告：" + (state.selectedReportCaseId || "-");
@@ -2655,7 +2663,10 @@
       els.reportPanel.innerHTML = `<div class="empty">当前 case 暂无结构化执行记录。</div>`;
       return;
     }
-    els.reportPanel.innerHTML = `<section class="report-list">${reports.map(renderCaseReportRow).join("")}</section>`;
+    els.reportPanel.innerHTML = `<div class="report-center">
+      <div class="report-boundary-note">这里展示的是单个 case 的跨 run 历史。标记为 <strong>历史</strong> 的记录是保留的旧 run，不属于最新 run 范围。</div>
+      <section class="report-list">${reports.map((item) => renderCaseReportRow(item, latestRunId)).join("")}</section>
+    </div>`;
     els.reportPanel.querySelectorAll("[data-action='open-report-detail']").forEach((node) => {
       node.addEventListener("click", () => {
         state.reportDetailBackContext = captureViewContext("caseReports");
@@ -2718,14 +2729,15 @@
     return `<div class="metric-card"><div class="metric-label">${escapeHtml(label)}</div><div class="metric-value">${escapeHtml(value)}</div></div>`;
   }
 
-  function renderRunRow(item) {
+  function renderRunRow(item, latestRunId) {
     const data = item.data;
     const cases = caseReportsForRun(data.runId);
     const failedCases = cases.filter((item) => item.status === "FAILED").length;
     const title = data.suiteDisplayName || data.suiteName || data.suiteClass || data.runId || "执行批次";
-    return `<article class="report-row report-run-row">
+    const latest = text(data.runId) === text(latestRunId);
+    return `<article class="report-row report-run-row ${latest ? "latest-run" : "history-run"}">
       <div class="report-row-main">
-        <div class="report-title"><span class="status-dot ${statusDotClass(data.status)}"></span> ${escapeHtml(title)}</div>
+        <div class="report-title"><span class="status-dot ${statusDotClass(data.status)}"></span> ${latest ? '<span class="run-scope-badge latest">最新 run</span>' : '<span class="run-scope-badge history">历史</span>'} ${escapeHtml(title)}</div>
         <div class="meta-line">${escapeHtml(formatReportTime(data.startedAt))} · ${escapeHtml(String(data.durationMs || 0))} ms · Run ${escapeHtml(data.runId || "-")}</div>
       </div>
       <div class="report-status">${escapeHtml(String(data.passedCases || cases.filter((item) => item.status === "PASSED").length))} 通过 / ${escapeHtml(String(data.failedCases || failedCases))} 失败 / ${escapeHtml(String(data.totalCases || cases.length))} 总计</div>
@@ -2734,10 +2746,11 @@
     </article>`;
   }
 
-  function renderCaseReportRow(item) {
-    return `<article class="report-row">
+  function renderCaseReportRow(item, latestRunId) {
+    const latest = text(item.runId) === text(latestRunId);
+    return `<article class="report-row ${latest ? "latest-run" : "history-run"}">
       <div class="report-row-main">
-        <div class="report-title"><span class="status-dot ${statusDotClass(item.status)}"></span> ${escapeHtml(item.title || item.caseId)}</div>
+        <div class="report-title"><span class="status-dot ${statusDotClass(item.status)}"></span> ${latest ? '<span class="run-scope-badge latest">最新 run</span>' : '<span class="run-scope-badge history">历史</span>'} ${escapeHtml(item.title || item.caseId)}</div>
         <div class="meta-line">${escapeHtml(item.runId)} · ${escapeHtml(item.path)}</div>
       </div>
       <div class="meta-line">${escapeHtml(item.startedAt || "-")}<br>${escapeHtml(String(item.durationMs || 0))} ms</div>
@@ -2770,7 +2783,7 @@
   }
 
   function renderRunSummary(data, cases) {
-    const total = data && data.totalCases || cases.length;
+    const total = runTotalCases(data, cases);
     const passed = data && data.passedCases || cases.filter((item) => item.status === "PASSED").length;
     const failed = data && data.failedCases || cases.filter((item) => item.status === "FAILED").length;
     return `<section class="report-summary-grid">
@@ -2779,6 +2792,34 @@
       ${renderMetric("失败", String(failed))}
       ${renderMetric("耗时", String(data && data.durationMs || 0) + " ms")}
     </section>`;
+  }
+
+  function orderedReportRuns() {
+    return state.reportRuns.slice().sort((a, b) => {
+      const byStartedAt = text(b.data && b.data.startedAt).localeCompare(text(a.data && a.data.startedAt));
+      if (byStartedAt) return byStartedAt;
+      return text(b.data && b.data.runId).localeCompare(text(a.data && a.data.runId));
+    });
+  }
+
+  function latestReportRun() {
+    return orderedReportRuns()[0] || null;
+  }
+
+  function latestReportRunId() {
+    const latest = latestReportRun();
+    return latest && latest.data ? text(latest.data.runId) : "";
+  }
+
+  function runTotalCases(data, cases) {
+    const value = data && Number(data.totalCases);
+    return Number.isFinite(value) && value >= 0 ? value : cases.length;
+  }
+
+  function renderRunBoundaryNotice(latest, runCount) {
+    if (!latest || !latest.data) return "";
+    const cases = caseReportsForRun(latest.data.runId);
+    return `<div class="report-boundary-note"><strong>最新 run：</strong>${escapeHtml(latest.data.runId || "-")}，本次范围 ${escapeHtml(String(runTotalCases(latest.data, cases)))} 个 case。更早的记录仍保留用于回放和排查，但不属于最新 run 范围；当前保留 ${escapeHtml(String(runCount))} 个 run。</div>`;
   }
 
   function caseReportsForRun(runId) {
@@ -3022,6 +3063,7 @@
       <div class="field"><label>entryMethod</label><input data-field="case.entryMethod" value="${escapeHtml(caseDefinition.entryMethod || "")}"></div>
       <div class="field"><label>businessDomain</label><input data-field="case.businessDomain" value="${escapeHtml(caseDefinition.businessDomain || "")}"></div>
       <div class="field"><label>businessFlow</label><input data-field="case.businessFlow" value="${escapeHtml(caseDefinition.businessFlow || "")}"></div>
+      <div class="field"><label>scenarioVariant</label><input data-field="case.scenarioVariant" value="${escapeHtml(caseDefinition.scenarioVariant || "")}"></div>
       <div class="field"><label>primaryOperation</label>${renderOperationControl("case.primaryOperation", caseDefinition.primaryOperation)}</div>
     </div>
     <div class="field"><label>coveredOperations（逗号分隔）</label><input data-field="case.coveredOperations" value="${escapeHtml(ensureArray(caseDefinition.coveredOperations).join(", "))}"></div>
@@ -3372,7 +3414,7 @@
     ensureArray(caseDefinition.prepare && caseDefinition.prepare.actions).forEach((action) => { if (text(action.saveAs).trim()) values.push("${" + action.saveAs + ".*}"); });
     ensureArray(caseDefinition.capture).forEach((capture) => { if (text(capture.as).trim()) values.push("${" + capture.as + "}"); });
     caseExecutionSteps(caseDefinition).forEach((step) => ensureArray(step.capture).forEach((capture) => { if (text(capture.as).trim()) values.push("${" + capture.as + "}"); }));
-    values.push("${random.requestId:prefix}", "${random.address:seed}");
+    values.push("${random.requestId:prefix}", "${random.reference:seed}");
     return [...new Set(values)];
   }
 
@@ -3477,6 +3519,7 @@
     else if (path === "case.entryMethod") caseDefinition.entryMethod = rawValue;
     else if (path === "case.businessDomain") caseDefinition.businessDomain = rawValue;
     else if (path === "case.businessFlow") caseDefinition.businessFlow = rawValue;
+    else if (path === "case.scenarioVariant") caseDefinition.scenarioVariant = rawValue;
     else if (path === "case.primaryOperation") caseDefinition.primaryOperation = rawValue;
     else if (path === "case.coveredOperations") caseDefinition.coveredOperations = rawValue.split(",").map((item) => item.trim()).filter(Boolean);
     else if (path === "case.tags") caseDefinition.tags = rawValue.split(",").map((item) => item.trim()).filter(Boolean);

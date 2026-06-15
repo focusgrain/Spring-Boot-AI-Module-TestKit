@@ -73,6 +73,8 @@ window.MODULE_TEST_WORKBENCH_REPORT_INDEX = {
 };
 ```
 
+Report index 保留历史 run 是预期行为；`files` 可以包含多个 run 的 summary、environment 和 case detail。消费端不得把 `files` 中跨 run 的 case detail 总数解释为最新 suite 的执行范围。当前执行范围必须以最新 `run-summary.js` 的 `totalCases` / `caseResults` 为准；当缺少 summary 时，才可退化为同一 `runId` 下已加载的 case detail 数量。
+
 
 ## 4. 报告模型最小要求
 
@@ -107,6 +109,8 @@ window.MODULE_TEST_WORKBENCH_REPORT_INDEX = {
 
 项目特有环境信息可追加，但不得覆盖通用字段。
 
+默认报告不得暴露本机用户名、主机名或完整本地路径；`reportRoot` 可以只写入报告目录名。只有在本地诊断明确需要时，才允许通过 `moduletest.report.exposeEnvironmentDetails=true` 暴露完整环境明细。
+
 ### 4.3 case detail js
 
 至少包含：
@@ -137,7 +141,7 @@ window.MODULE_TEST_WORKBENCH_REPORT_INDEX = {
 `diagnostics` 是项目层扩展诊断槽位，用于承载项目特定信息，例如：
 
 - fake 调用轨迹
-- Kafka 采集结果
+- 消息采集结果
 - 审批实例号
 - 额外链路诊断
 

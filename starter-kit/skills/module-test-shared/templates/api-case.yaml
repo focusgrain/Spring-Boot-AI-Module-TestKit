@@ -12,13 +12,23 @@ cases:
       - api
       - smoke
     prepare:
-      actions: []
+      actions:
+        - action: "${requiredFixtureActionId}"
+          saveAs: "${fixtureSaveAs}"
+          args: {}
     request:
       dtoType: "${requestDtoType}"
-      body: {}
+      body:
+        "${businessKeyField}": "${fixtureBusinessKeyRef}"
     capture: []
     assertions:
       response:
         - path: code
           equals: "0"
-      db: []
+      db:
+        - table: "${businessTable}"
+          where: "${businessKeyWhereClause}"
+          count: 1
+          checks:
+            - column: "${businessStatusColumn}"
+              equals: "${expectedBusinessStatus}"

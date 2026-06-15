@@ -36,7 +36,7 @@
 
 保留两类例外：
 
-1. Spring 配置占位符，如 `${spring.datasource.url:}`，属于运行期配置，不是生成期占位符。
+1. Spring 运行期配置占位符属于运行期配置，不是生成期占位符。
 2. YAML case 运行期变量，如 `${random.requestId:demo}`，由 `ModuleTestTemplateResolver` 在执行时解析，不参与模板生成。
 
 ## 重点新增

@@ -1,4 +1,4 @@
-﻿# Registry 规范
+# Registry 规范
 
 ## 1. 目标
 
@@ -59,9 +59,9 @@ private final Map<String, ModuleTestFixtureAction> fixtureActions = new LinkedHa
 
 示例：
 
-- `order.create`
-- `payment.pay`
-- `order.event.created.consume`
+- `resource.create`
+- `workflow.confirm`
+- `resource.event.created.consume`
 
 要求：
 
@@ -120,8 +120,8 @@ actionId -> ModuleTestFixtureAction
 示例：
 
 - `project.seed.basicData`
-- `project.seed.orderFixture`
-- `project.seed.userFixture`
+- `project.seed.resourceFixture`
+- `project.seed.referenceDataFixture`
 
 ### 4.3 action 返回值
 
@@ -137,7 +137,7 @@ action 应返回结构化对象，供 `saveAs` 写入 runtime。
 
 ```java
 Map<String, Object> result = new LinkedHashMap<>();
-result.put("sourceAccountId", sourceAccountId);
+result.put("sourceRecordId", sourceRecordId);
 result.put("tenantId", tenantId);
 return result;
 ```
@@ -182,6 +182,13 @@ public Map<String, ModuleTestFixtureAction> getFixtureActions()
 2. runner 统一消费。
 3. case 引用统一校验。
 
+生成 registry 模板时必须保留显式注册阶段：
+
+1. `registerOperations()` 只注册正式被测 operation。
+2. `registerFixtureActions()` 只注册 prepare 可用 action。
+3. 注册方法必须检查重复 ID，避免后生成的 action 覆盖先生成的 action。
+4. 生成后必须逐项核对 Scenario Implementation Contract 的 Registry Coverage，不能只生成空 map。
+
 ## 7. AI 生成硬约束
 
 1. 不允许生成未注册的 `operationId`。
@@ -190,3 +197,5 @@ public Map<String, ModuleTestFixtureAction> getFixtureActions()
 4. 不允许让 action 承担主业务流。
 5. 不允许把 baseline initializer 放入 fixture action registry。
 6. 生成 case 前必须先核对 registry。
+7. 首次 quickstart 若已识别并确认真实业务目标，registry 至少要支撑 1 条真实业务基础 case 的 operation 和必要 fixture action；通用自检 operation 不能替代真实业务 operation。
+8. Registry Coverage 中 `status=required` 的 operation/action/stub/driver/assertion 未落地时，不得继续生成或执行 P0 Scenario。
